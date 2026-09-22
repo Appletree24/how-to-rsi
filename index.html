@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="vendor/hl-github.css">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -22,12 +23,33 @@
 </main>
 
 <script src="vendor/marked.min.js"></script>
+<script src="vendor/highlight.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script>
 (function () {
   var content = document.getElementById('content');
   var manifest = null;
   var progress = document.getElementById('progress');
+
+  // marked: heading ids
+  var slugCounts = {};
+  function slugify(s) {
+    return s.toLowerCase().trim()
+      .replace(/<[^>]+>/g, '')
+      .replace(/[^\w\u4e00-\u9fff]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+  }
+  marked.use({
+    renderer: {
+      heading: function (token) {
+        var text = token.text;
+        var base = slugify(text) || 'section';
+        var n = (slugCounts[base] = (slugCounts[base] || 0) + 1);
+        var id = n > 1 ? base + '-' + n : base;
+        return '<h' + token.depth + ' id="' + id + '">' + this.parser.parseInline(token.tokens) + '</h' + token.depth + '>';
+      }
+    }
+  });
 
   function barStart() {
     progress.classList.remove('done');
@@ -48,7 +70,11 @@
   }
 
   function setContent(html) {
+    slugCounts = {};
     content.innerHTML = html;
+    content.querySelectorAll('pre code').forEach(function (el) {
+      try { hljs.highlightElement(el); } catch (e) {}
+    });
     var blocks = content.querySelectorAll('p, h1, h2, h3, ul, ol, pre, table, blockquote, .mod-card, .step-item, .step-nav, .mod-head, .crumb');
     blocks.forEach(function (el, i) {
       el.classList.add('rise');
@@ -68,8 +94,8 @@
     });
   }
 
-  function moduleCards(modules) {
-    var items = modules.map(function (m) {
+  function moduleCards(modules, showHidden) {
+    var items = modules.filter(function (m) { return showHidden || !m.hidden; }).map(function (m) {
       var n = (m.steps || []).length;
       var count = n ? n + ' 节' : '准备中';
       return '<a class="mod-card" href="#/' + m.id + '">' +
@@ -110,11 +136,30 @@
   }
 
   function render() {
-    var path = (location.hash || '#/').replace(/^#\/?/, '').replace(/\/+$/, '');
+    var raw = (location.hash || '#/').replace(/^#\/?/, '');
+    var anchor = null;
+    var ai = raw.indexOf('#');
+    if (ai >= 0) { anchor = raw.slice(ai + 1); raw = raw.slice(0, ai); }
+    var path = raw.replace(/\/+$/, '');
     var parts = path.split('/');
-    var modId = parts[0], slug = parts[1];
 
     getManifest().then(function (data) {
+      var modId = null, slug = null;
+      if (parts.length === 1) {
+        modId = parts[0];
+      } else if (parts.length === 2) {
+        var nested = parts[0] + '/' + parts[1];
+        var found = null;
+        for (var i = 0; i < data.modules.length; i++) {
+          if (data.modules[i].id === nested) { found = data.modules[i]; break; }
+        }
+        if (found) { modId = nested; }
+        else { modId = parts[0]; slug = parts[1]; }
+      } else {
+        modId = parts[0] + '/' + parts[1];
+        slug = parts[2];
+      }
+
       if (!modId) {
         fetchText('posts/home.md').then(function (md) {
           setContent(renderMd(md) + '<h2 class="mod-head">版块</h2>' + moduleCards(data.modules));
@@ -129,7 +174,15 @@
       if (!mod) throw new Error('no module');
       if (!slug) {
         fetchText('posts/' + mod.id + '/index.md').then(function (md) {
-          setContent('<p class="crumb"><a href="#/">← Field Notes on AI</a></p>' + renderMd(md) + toc(mod, null));
+          var children = data.modules.filter(function (c) {
+            return c.id.indexOf(mod.id + '/') === 0;
+          });
+          var childHtml = '';
+          if (children.length) {
+            childHtml = '<h2 class="mod-head">专题</h2>' + moduleCards(children, true);
+          }
+          var stepsHtml = mod.steps && mod.steps.length ? toc(mod, null) : '';
+          setContent('<p class="crumb"><a href="#/">← Field Notes on AI</a></p>' + renderMd(md) + stepsHtml + childHtml);
           document.title = mod.name + ' · Field Notes on AI';
         });
         return;
@@ -147,8 +200,16 @@
       });
     }).catch(function () {
       setContent('<p>没有这个页面。<a href="#/">回到首页</a></p>');
+    }).finally(function () {
+      if (anchor) {
+        setTimeout(function () {
+          var el = document.getElementById(anchor) || document.querySelector('[id="' + anchor + '"]');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 60);
+      } else {
+        window.scrollTo(0, 0);
+      }
     });
-    window.scrollTo(0, 0);
   }
 
   window.addEventListener('hashchange', render);
