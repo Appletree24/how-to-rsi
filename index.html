@@ -18,9 +18,12 @@
   <span class="brand-sub">FIELD NOTES</span>
 </header>
 
-<main class="page">
-  <article id="content"><p>加载中…</p></article>
-</main>
+<div class="layout">
+  <aside class="side" id="side"></aside>
+  <main class="page">
+    <article id="content"><p>加载中…</p></article>
+  </main>
+</div>
 
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/highlight.min.js"></script>
@@ -135,11 +138,64 @@
     return '<div class="step-toc">' + items + '</div>';
   }
 
+  function outlineFromContent() {
+    return Array.prototype.map.call(content.querySelectorAll('h2, h3'), function (h) {
+      if (h.classList.contains('mod-head')) return null;
+      return { depth: h.tagName === 'H2' ? 2 : 3, id: h.id, text: h.textContent };
+    }).filter(Boolean);
+  }
+
+  function renderSidebar(data, modId, slug, outline) {
+    var out = '';
+    var top = data.modules.filter(function (m) { return !m.hidden && m.id.indexOf('/') < 0; });
+    out += '<div class="side-group"><div class="side-label">版块</div>';
+    top.forEach(function (m) {
+      var on = modId === m.id || (modId && modId.indexOf(m.id + '/') === 0);
+      out += '<a class="side-item' + (on ? ' on' : '') + '" href="#/' + m.id + '">' + m.name + '</a>';
+    });
+    out += '</div>';
+    var mod = null;
+    for (var i = 0; i < data.modules.length; i++) {
+      if (data.modules[i].id === modId) { mod = data.modules[i]; break; }
+    }
+    if (mod && mod.steps && mod.steps.length) {
+      out += '<div class="side-group"><div class="side-label">' + mod.name + '</div>';
+      mod.steps.forEach(function (s, i) {
+        var on = s.slug === slug;
+        out += '<a class="side-step' + (on ? ' on' : '') + '" href="#/' + mod.id + '/' + s.slug + '">' +
+          '<span class="side-num">' + (i + 1) + '</span>' + s.title + '</a>';
+      });
+      out += '</div>';
+    }
+    if (modId && outline && outline.length) {
+      var base = '#/' + modId + (slug ? '/' + slug : '');
+      out += '<div class="side-group"><div class="side-label">大纲</div>';
+      outline.forEach(function (h) {
+        out += '<a class="side-outline d' + h.depth + '" href="' + base + '#' + h.id + '">' + h.text + '</a>';
+      });
+      out += '</div>';
+    }
+    if (mod) {
+      var children = data.modules.filter(function (c) { return c.id.indexOf(mod.id + '/') === 0; });
+      if (children.length) {
+        out += '<div class="side-group"><div class="side-label">专题</div>';
+        children.forEach(function (c) {
+          out += '<a class="side-item" href="#/' + c.id + '">' + c.name + '</a>';
+        });
+        out += '</div>';
+      }
+    }
+    document.getElementById('side').innerHTML = out;
+  }
+
   function render() {
     var raw = (location.hash || '#/').replace(/^#\/?/, '');
     var anchor = null;
     var ai = raw.indexOf('#');
-    if (ai >= 0) { anchor = raw.slice(ai + 1); raw = raw.slice(0, ai); }
+    if (ai >= 0) {
+      anchor = raw.slice(ai + 1); raw = raw.slice(0, ai);
+      try { anchor = decodeURIComponent(anchor); } catch (e) {}
+    }
     var path = raw.replace(/\/+$/, '');
     var parts = path.split('/');
 
@@ -160,12 +216,12 @@
         slug = parts[2];
       }
 
+      renderSidebar(data, modId, slug);
       if (!modId) {
-        fetchText('posts/home.md').then(function (md) {
+        return fetchText('posts/home.md').then(function (md) {
           setContent(renderMd(md) + '<h2 class="mod-head">版块</h2>' + moduleCards(data.modules));
           document.title = 'Field Notes on AI';
         });
-        return;
       }
       var mod = null;
       for (var i = 0; i < data.modules.length; i++) {
@@ -173,7 +229,7 @@
       }
       if (!mod) throw new Error('no module');
       if (!slug) {
-        fetchText('posts/' + mod.id + '/index.md').then(function (md) {
+        return fetchText('posts/' + mod.id + '/index.md').then(function (md) {
           var children = data.modules.filter(function (c) {
             return c.id.indexOf(mod.id + '/') === 0;
           });
@@ -184,19 +240,20 @@
           var stepsHtml = mod.steps && mod.steps.length ? toc(mod, null) : '';
           setContent('<p class="crumb"><a href="#/">← Field Notes on AI</a></p>' + renderMd(md) + stepsHtml + childHtml);
           document.title = mod.name + ' · Field Notes on AI';
+          renderSidebar(data, modId, null, outlineFromContent());
         });
-        return;
       }
       var idx = -1;
       for (var i = 0; i < mod.steps.length; i++) {
         if (mod.steps[i].slug === slug) { idx = i; break; }
       }
       if (idx < 0) throw new Error('no step');
-      fetchText('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
+      return fetchText('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
         var head = '<p class="crumb"><a href="#/' + mod.id + '">← ' + mod.name + '</a></p>' +
           '<p class="step-kicker">第 ' + (idx + 1) + ' 节 · 共 ' + mod.steps.length + ' 节</p>';
         setContent(head + renderMd(md) + stepNav(mod, idx));
         document.title = mod.steps[idx].title + ' · Field Notes on AI';
+        renderSidebar(data, modId, slug, outlineFromContent());
       });
     }).catch(function () {
       setContent('<p>没有这个页面。<a href="#/">回到首页</a></p>');
