@@ -13,6 +13,12 @@
       ]
     },
     {
+      "id": "eval",
+      "name": "评测",
+      "desc": "分数涨了是为什么？分母、预算、评分器，一条条算清楚。",
+      "steps": []
+    },
+    {
       "id": "harness",
       "name": "Harness · 开发手记",
       "desc": "写一个 coding harness 时，真正在做哪些决定。",
@@ -35,6 +41,13 @@
       "id": "lc/list",
       "name": "链表专项",
       "desc": "链表题的套路：dummy、快慢指针、反转、合并。",
+      "hidden": true,
+      "steps": []
+    },
+    {
+      "id": "lc/prefix-sum",
+      "name": "前缀和专项",
+      "desc": "前缀和与差分：区间查询、子数组计数、二维扩展。",
       "hidden": true,
       "steps": []
     }
