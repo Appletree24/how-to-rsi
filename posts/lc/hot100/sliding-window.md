@@ -1,102 +1,61 @@
 # 滑动窗口
 
-## 心法总纲
-
-窗口右指针不断扩张，条件被破坏时左指针收缩；关键是维护一份**窗口内状态**（计数、位置映射），让每次进出都能增量更新，而不是每次重算窗口。
-
 ## 3. 无重复字符的最长子串
 
-**先读懂题。** 要找连续的一段字符，里面没有重复字符，返回最长长度。`"abcabcbb"` 答案为 3，对应 `"abc"`；不能跳过中间字符拼成子序列。
-
-**把窗口当作一截伸缩尺。** `s[left:right+1]` 是当前窗口。每次右端纳入一个字符，如果它没在窗口里出现，窗口仍合法；如果出现过，就把左端移到旧字符之后。无需一个个试起点，因为比这个位置更早的起点都含有那对重复字符。
-
-`last[c]` 保存字符 c 最后出现的下标。它记录整段扫描历史，不只记录当前窗口，因此旧位置必须与 left 比较，防止把尺子的左端往回拉。
-
-**用最容易写错的 `"abba"` 手推。**
-
-| right / 字符 | 上次位置 | left 如何更新 | 当前合法窗口 | 最大长度 |
-| --- | --- | --- | --- | --- |
-| 0 / a | 没出现 | 保持 0 | a | 1 |
-| 1 / b | 没出现 | 保持 0 | ab | 2 |
-| 2 / b | 1，在窗口内 | 跳到 2 | b | 2 |
-| 3 / a | 0，已在窗口外 | 保持 2 | ba | 2 |
-
-最后一步若直接 `left=last['a']+1`，left 会从 2 倒退到 1，把 `"bba"` 错当成合法窗口。条件 `p>=left` 就是为了阻止这种错误。
-
-**Go 实现。** 题目字符范围可按 byte 处理；如果改成任意 Unicode 字符，应先转 `[]rune` 并统一按 rune 下标计算。
+左右指针滑动窗口（同时从下标0开始，并同时用一个哈希表记录当前窗口中各字符的出现次数）<br>
+当新字符导致窗口中有重复字符时，移动左指针**直到窗口中该字符数量为1**，此时更新一次最长长度
 
 ```golang
 func lengthOfLongestSubstring(s string) int {
-    last := map[byte]int{}
-    left, ans := 0, 0
-    for right := 0; right < len(s); right++ {
-        if p, ok := last[s[right]]; ok && p >= left {
-            left = p + 1
-        }
-        last[s[right]] = right // 先处理旧位置，再把这次位置登记进去
-        if right-left+1 > ans {
-            ans = right - left + 1
-        }
-    }
-    return ans
+	left := 0
+	res := 0
+
+	count := make(map[byte]int)
+	for right := 0; right < len(s); right++ {
+		count[s[right]]++
+
+		for count[s[right]] > 1 {
+			count[s[left]]--
+			left++
+		}
+
+		res = max(res, right-left+1)
+	}
+	return res
 }
 ```
 
-**复杂度与边界。** 平均时间 O(n)，空间 O(min(n,字符集大小))；按 byte 字符集是常数上界。空串返回 0，`"bbbbb"` 返回 1。窗口长度用 `right-left+1`，因为两端都在窗口里。
-
-**记忆钩子。** “右手收新字，左手越旧字，左手不回头。”自测：`"tmmzuxt"` 最后的 t 能与开头 t 共存吗？开头 t 已在窗口外，所以当前窗口 `"mzuxt"` 合法，答案 5。
-
 ## 438. 找到字符串中所有字母异位词
 
-**先读懂题。** 在 s 中找所有长度等于 p、字母种类与数量都和 p 相同的连续片段，返回它们的起始下标。p=`"abc"` 时，`"cba"` 合法，`"abb"` 不合法。
-
-每个窗口重新排序可以判异位词，却重复处理了大部分相同字符。想象窗口里放着 26 个计数器：滑动一格，只会出去一个字符、进来一个字符，其余计数不用改。
-
-**为什么只比较计数就够？** 异位词允许顺序任意，唯一需要保留的信息就是每种字母的数量。用 `[26]int` 表示 a 到 z 的计数；Go 的这种定长数组能直接 `==`，切片 `[]int` 则不能。
-
-**手推一遍。** s=`"cbaebabacd"`，p=`"abc"`，窗口宽度固定为 3：
-
-| 起点 | 窗口 | 与上一窗口相比 | 是否命中 |
-| --- | --- | --- | --- |
-| 0 | cba | 初始化 c、b、a 各 1 | 是，收下 0 |
-| 1 | bae | 出 c，进 e | 否 |
-| 2 | aeb | 出 b，进 b | 否 |
-| 3 | eba | 出 a，进 a | 否 |
-| 4 | bab | 出 e，进 b | 否，b 多一个 |
-| 5 | aba | 出 b，进 a | 否，a 多一个 |
-| 6 | bac | 出 a，进 c | 是，收下 6 |
-| 7 | acd | 出 b，进 d | 否 |
-
-当新字符下标是 r，旧字符下标是 `r-m`；更新后窗口是 `[r-m+1,r]`，所以记入答案的是 `r-m+1`。
+滑动窗口 + 哈希表。滑动窗口固定长度（与p同长度），哈希表维护窗口内各字符出现字数<br>
+每次窗口大小符合要求时，比较哈希表与p对应的哈希表是否相同，相同则记录left下标位置
 
 **Go 实现。**
 
 ```golang
 func findAnagrams(s string, p string) []int {
-    res := []int{}
-    m, n := len(p), len(s)
-    if m > n {
-        return res
-    }
-    var cntS, cntP [26]int
-    for i := 0; i < m; i++ {
-        cntS[s[i]-'a']++
-        cntP[p[i]-'a']++
-    }
-    if cntS == cntP {
-        res = append(res, 0)
-    }
-    for r := m; r < n; r++ {
-        cntS[s[r]-'a']++
-        cntS[s[r-m]-'a']-- // 移出旧窗口最左侧，窗口长度恢复为 m
-        if cntS == cntP {
-            res = append(res, r-m+1)
-        }
-    }
-    return res
+	result := []int{}
+	cntS, cntP := [26]int{}, [26]int{}
+
+	for _, ch := range p {
+		cntP[ch-'a']++
+	}
+
+	left := 0
+
+	for right := 0; right < len(s); right++ {
+		cntS[s[right]-'a']++
+
+		if right-left+1 > len(p) {
+			cntS[s[left]-'a']--
+			left++
+		}
+
+		if right-left+1 == len(p) && cntS == cntP {
+			result = append(result, left)
+		}
+	}
+
+	return result
 }
 ```
-
-**复杂度与易错点。** 时间 O(n+m)，每次比较固定 26 项；不计答案空间 O(1)。题目保证 p 非空且都是小写英文。p 比 s 长时直接返回；第一扇窗口要在循环前单独检查，否则会漏掉下标 0。
-
-**记忆钩子。** “固定窗宽，进一减一，比的是数量账本。”自测：s=`"abab"`、p=`"ab"` 的答案是 `[0,1,2]`，窗口可以重叠。
