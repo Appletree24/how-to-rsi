@@ -91,44 +91,28 @@ func removeNthFromEnd(head *ListNode, n int) *ListNode {
 
 ## 24. 两两交换链表中的节点
 
-**先读懂题。** `1→2→3→4→5` 要变成 `2→1→4→3→5`，交换真实节点的位置，不能只交换 Val。最后落单的 5 保持原样。
-
-**每次只处理四个角色。** prev 是已处理部分的尾巴，a、b 是本次要交换的两个节点，rest 是后续。先在纸上画目标，再逐条改线：
-
-```text
-改前：prev → a → b → rest
-改后：prev → b → a → rest
-
-1. a.Next = b.Next   让 a 接好 rest
-2. b.Next = a        让 b 排在 a 前面
-3. prev.Next = b     让前面整段接到新的组头
-```
-
-第一步必须在覆盖 `b.Next` 前读取 rest，否则容易把后半段弄丢。局部变量 a、b 已经保留了两个节点的地址，中途改线不会让它们“消失”。
-
-交换第一组后，prev 应来到节点 1（原来的 a），因为它现在是这一组的尾巴。接着处理它后面的 3、4。dummy 让第一组前面也有一个可改 Next 的前驱。
+找一个前驱节点，后面至少有两个节点，然后交换节点，前驱指向新的尾即可
 
 **Go 实现。**
 
 ```golang
 func swapPairs(head *ListNode) *ListNode {
-    dummy := &ListNode{Next: head}
-    prev := dummy
-    for prev.Next != nil && prev.Next.Next != nil {
-        a := prev.Next
-        b := a.Next
-        a.Next = b.Next
-        b.Next = a
-        prev.Next = b
-        prev = a // a 换到后面了，下一组的前驱就是它
-    }
-    return dummy.Next
+	dummy := &ListNode{Next: head}
+	prev := dummy
+
+	for prev.Next != nil && prev.Next.Next != nil {
+		a := prev.Next
+		b := prev.Next.Next
+
+		a.Next = b.Next
+		b.Next = a
+		prev.Next = b
+
+		prev = a
+	}
+	return dummy.Next
 }
 ```
-
-**复杂度与边界。** 时间 O(n)，空间 O(1)。循环必须保证后面有两个节点，空链表、单节点直接返回；奇数长度最后一个节点不会进入交换。
-
-**记忆钩子。** “先接后路，再让 b 拉 a，最后接前路。”自测：交换后 prev 为什么不去 b？b 在本组开头，去它会再次处理已经换过的节点。
 
 ## 138. 随机链表的复制
 
