@@ -1,91 +1,65 @@
 # 链表
 
-## 心法总纲
-
-链表节点像手拉手的人：`Val` 是名字，`Next` 是下一只手指向谁。`p=p.Next` 只是让观察者往后走；`p.Next=q` 才是在改变队伍连接。先分清这两句，改指针就不容易乱。
-
-`dummy` 是放在真头节点前面的哨兵，本身不算答案。它让“改头节点”也变成普通的“改前驱的 Next”，最后返回 `dummy.Next`。以下 `ListNode` 由力扣提供，包含 `Val int`、`Next *ListNode`；第 138 题的 `Node` 还多一个 `Random *Node`。
-
 ## 142. 环形链表 II
 
-**先读懂题。** 链表某个 Next 可能指回前面的节点。要返回环入口那个节点的指针，没有环则返回 nil。题面中的 pos 只是描述尾巴接在哪里，并不是函数参数。
-
-**先找有没有环。** slow 每次走一步，fast 每次走两步。无环时 fast 会先走到 nil；有环时二者最终都在环里，每轮 fast 相对 slow 多走一步，像环形跑道上追人，必然相遇。相遇点通常不是入口。
-
-**再找入口，公式可以从路程推出来。** 设头到入口距离 a，入口沿前进方向到相遇点距离 b，环长 C。若慢指针已绕了 t 圈，它走了 `a+b+tC`；快指针走两倍，且比慢指针多绕整数圈 qC，所以 `a+b+tC=qC`，即 `a+b` 是 C 的整数倍。
-
-这意味着：从相遇点再走 a 步，环上的位置为 `(b+a)%C=0`，正好回到入口。同时从头走 a 步也到入口。因此把一个指针放回头，两个指针都改成一步，第一次重逢就是入口。头指针尚未进入环时，另一个一直在环内，不会提前相遇。
-
-**手推一遍。**
-
-```text
-A → B → C → D → E
-        ↑       |
-        └───────┘
-```
-
-两者从 A 出发，走完各轮后 `(slow,fast)` 依次是 `(B,C)`、`(C,E)`、`(D,D)`。从头 A 与相遇点 D 同速走：`(B,E)`、`(C,C)`，入口为 C。
+快慢指针，第一次判断是否相遇，代表是否有环，之后任意指针回到起点，再次相遇代表入口
 
 **Go 实现。**
 
 ```golang
 func detectCycle(head *ListNode) *ListNode {
-    slow, fast := head, head
-    for fast != nil && fast.Next != nil {
-        slow, fast = slow.Next, fast.Next.Next // 必须先走，再判断相遇
-        if slow == fast {
-            p := head // 第二阶段两个指针都只走一步
-            for p != slow {
-                p = p.Next
+    slow,fast := head,head
+    for fast != nil && fast.Next != nil{
+        slow = slow.Next
+        fast = fast.Next.Next
+
+        if slow == fast{
+            slow = head
+            for slow != fast{
                 slow = slow.Next
+                fast = fast.Next
             }
-            return p
+            return slow
         }
     }
     return nil
 }
 ```
 
-**复杂度与边界。** 时间 O(n)，空间 O(1)。先判断 `fast!=nil`，才能访问 `fast.Next`。空链表、单节点无环返回 nil；单节点指向自身则返回该节点。比较的是指针身份，不是 Val。
-
-**记忆钩子。** “快慢相遇只证明有环；一人回头，同速找门。”自测：两个不同节点值都为 7，能当作相遇吗？不能。
-
 ## 2. 两数相加
 
-**先读懂题。** 链表低位在前，`2→4→3` 表示 342，`5→6→4` 表示 465，答案 `7→0→8` 表示 807。这里并不是把链表按从左到右读成 243。
-
-**直接模拟竖式。** 每轮处理同一数位，把两条链表当前数字与上一轮进位相加。和 v 的个位 `v%10` 留在当前位，十位 `v/10` 传到下一位。某条链表先结束，就当它后续各位都是 0。
-
-| 数位 | 两边数字 | 旧进位 | 总和 v | 写入节点 | 新进位 |
-| --- | --- | --- | --- | --- | --- |
-| 个位 | 2、5 | 0 | 7 | 7 | 0 |
-| 十位 | 4、6 | 0 | 10 | 0 | 1 |
-| 百位 | 3、4 | 1 | 8 | 8 | 0 |
-
-答案用一条新链表逐位接长，cur 始终指向答案最后一个节点。dummy 负责接住第一个结果，让第一轮也能直接写 `cur.Next=...`。
+当前位由两个链表的值和进位组成，由于可能一个链表长一个链表短，所以需要判断有一个链表非空就继续算
 
 **Go 实现。**
 
 ```golang
-func addTwoNumbers(l1, l2 *ListNode) *ListNode {
-    dummy := &ListNode{}
-    cur := dummy
-    carry := 0
-    for l1 != nil || l2 != nil || carry > 0 { // 还有数字或进位，就不能结束
-        v := carry
-        if l1 != nil {
-            v += l1.Val
-            l1 = l1.Next
-        }
-        if l2 != nil {
-            v += l2.Val
-            l2 = l2.Next
-        }
-        carry = v / 10 // 整数除法，取十位
-        cur.Next = &ListNode{Val: v % 10}
-        cur = cur.Next
-    }
-    return dummy.Next
+func addTwoNumbers(l1 *ListNode, l2 *ListNode) *ListNode {
+	carry := 0
+	dummy := &ListNode{}
+	tail := dummy
+
+	for l1 != nil || l2 != nil || carry != 0 {
+		cur := 0
+		if l1 != nil {
+			cur += l1.Val
+			l1 = l1.Next
+		}
+
+		if l2 != nil {
+			cur += l2.Val
+			l2 = l2.Next
+		}
+
+		cur += carry
+
+		carry = cur / 10
+		tail.Next = &ListNode{
+			Val: cur % 10,
+		}
+		tail = tail.Next
+	}
+
+	return dummy.Next
 }
 ```
 
@@ -95,43 +69,25 @@ func addTwoNumbers(l1, l2 *ListNode) *ListNode {
 
 ## 19. 删除链表的倒数第 N 个结点
 
-**先读懂题。** `1→2→3→4→5` 删除倒数第 2 个，得到 `1→2→3→5`。单向链表删节点不能直接向前找前驱，因此真正要定位的是待删节点的前一个。
+快慢指针，快指针先走n个节点，然后快指针走完时，慢指针指向待删节点的前一个，删除即可
 
-**用固定距离代替倒着数。** 两指针都从 dummy 出发，fast 先走 n 步，二者间隔 n 条边。之后同步走，直到 fast 在最后一个节点。slow 后面到尾节点恰有 n 个节点，所以 `slow.Next` 就是倒数第 n 个。
-
-**手推 n=2。**
-
-| 阶段 | slow | fast |
-| --- | --- | --- |
-| 初始 | dummy | dummy |
-| fast 先走两步 | dummy | 2 |
-| 同走一步 | 1 | 3 |
-| 同走一步 | 2 | 4 |
-| 同走一步，到尾 | 3 | 5 |
-
-让 `3.Next` 越过 4 指向 5 即完成。这里 fast 停在尾节点，因此循环条件是 `fast.Next!=nil`；若改成停在 nil，前面建立的距离也要跟着调整，不能混用两套写法。
-
-**Go 实现。** 题目保证 `1≤n≤链表长度`。
+**Go 实现。**
 
 ```golang
 func removeNthFromEnd(head *ListNode, n int) *ListNode {
-    dummy := &ListNode{Next: head}
-    fast, slow := dummy, dummy
-    for i := 0; i < n; i++ {
-        fast = fast.Next
-    }
-    for fast.Next != nil {
-        fast = fast.Next
-        slow = slow.Next
-    }
-    slow.Next = slow.Next.Next // 前驱绕过待删节点，后面整段仍然连接
-    return dummy.Next
+	dummy := &ListNode{Next: head}
+	fast, slow := dummy, dummy
+	for i := 0; i < n; i++ {
+		fast = fast.Next
+	}
+	for fast.Next != nil {
+		slow = slow.Next
+		fast = fast.Next
+	}
+	slow.Next = slow.Next.Next
+	return dummy.Next
 }
 ```
-
-**复杂度与边界。** 时间 O(L)，空间 O(1)，L 为链表长度。删除头节点时 slow 最后停在 dummy，修改 dummy.Next 就得到新头；单节点删除后自然返回 nil。
-
-**记忆钩子。** “快的先走 n，停尾找前驱。”自测：长度 5、n=5 时 fast 先走到尾，slow 不动，恰好删除头。
 
 ## 24. 两两交换链表中的节点
 
@@ -293,14 +249,14 @@ func mergeTwo(a, b *ListNode) *ListNode {
 
 **手推容量 2。** 表中左新右旧：
 
-| 操作 | 返回值 | 使用顺序 | 原因 |
-| --- | --- | --- | --- |
-| Put(1,10) | — | [1] | 新键放头 |
-| Put(2,20) | — | [2,1] | 2 更新 |
-| Get(1) | 10 | [1,2] | 1 被访问，移头 |
-| Put(3,30) | — | [3,1] | 淘汰最久没用的 2 |
-| Get(2) | -1 | [3,1] | 未命中不改顺序 |
-| Put(1,99) | — | [1,3] | 更新已有键，也移头 |
+| 操作      | 返回值 | 使用顺序 | 原因               |
+| --------- | ------ | -------- | ------------------ |
+| Put(1,10) | —      | [1]      | 新键放头           |
+| Put(2,20) | —      | [2,1]    | 2 更新             |
+| Get(1)    | 10     | [1,2]    | 1 被访问，移头     |
+| Put(3,30) | —      | [3,1]    | 淘汰最久没用的 2   |
+| Get(2)    | -1     | [3,1]    | 未命中不改顺序     |
+| Put(1,99) | —      | [1,3]    | 更新已有键，也移头 |
 
 首尾各放一个哨兵：`head ↔ 最新 ↔ … ↔ 最旧 ↔ tail`。哨兵不计入容量，也不进入 map；它们让任何真实节点都有前驱和后继。节点保存 key，是为了淘汰尾节点时还能从 map 删除对应键。
 
