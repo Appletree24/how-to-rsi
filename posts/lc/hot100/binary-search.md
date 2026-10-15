@@ -1,109 +1,43 @@
 # 二分查找
 
-## 心法总纲
-
-二分不是“数组里出现有序两个字就套模板”，而是每次检查中点后，能证明某一半不可能包含答案。普通排序数组提供单调性；旋转数组虽然整体不单调，但可以识别有序的半边。
-
-先说清区间定义，再决定怎么移动边界：
-
-| 写法 | 含义 | 循环条件 | 常见更新 |
-| --- | --- | --- | --- |
-| 闭区间 `[l,r]` 找目标 | 两个端点都可能是目标 | l≤r | 排除 mid 时用 mid±1 |
-| 半开区间 `[l,r)` 找分界 | 搜索第一个满足条件的位置，答案可为 n | l<r | 满足时 r=mid，否则 l=mid+1 |
-| 闭区间 `[l,r]` 找最小值 | 答案始终留在区间中 | l<r | mid 仍可能是答案时 r=mid |
-
-不要混用更新规则。`mid=l+(r-l)/2` 避免 l+r 溢出，每次更新都必须缩小区间。手推优先选长度 1、2 的数组，它们最容易暴露死循环和等号错误。
-
 ## 74. 搜索二维矩阵
 
-**先读懂题。** 每行从左到右递增，而且下一行第一个数大于上一行最后一个数。这个额外条件让所有行首尾相接后成为一个有序数组。
-
-```text
-矩阵：          虚拟一维数组：
-1  3  5  7     [1,3,5,7,10,11,16,20,23,30,34,60]
-10 11 16 20     下标 0 1 2 3  4  5  6  7  8  9 10 11
-23 30 34 60
-```
-
-**只换下标，不复制数组。** 一行有 n 个数，虚拟下标 mid 除以 n 的商是行号，余数是列号。例如 n=4、mid=6，已经跨过完整一行，还多走 2 格，所以对应 `matrix[1][2]=16`。
-
-找 16 时：`[l,r]=[0,11]`，mid=5 得到 11，目标更大，留下 `[6,11]`；mid=8 得到 23，留下 `[6,7]`；mid=6 命中。每次都砍掉约一半候选。
+主要就是一维数组转成二维后，下标i对应(i/column_size,i%column_size)
 
 **Go 实现。**
 
 ```golang
 func searchMatrix(matrix [][]int, target int) bool {
-    if len(matrix) == 0 || len(matrix[0]) == 0 {
+    rowSize := len(matrix)
+    columnSize := len(matrix[0])
+
+    if rowSize == 0 || columnSize == 0{
         return false
     }
-    m, n := len(matrix), len(matrix[0])
-    l, r := 0, m*n-1
-    for l <= r {
-        mid := l + (r-l)/2
-        v := matrix[mid/n][mid%n] // 商定位行，余数定位列
-        if v == target {
+
+    left := 0
+    right := rowSize * columnSize - 1
+
+    for left <= right {
+        mid := left + (right-left)/2
+        if matrix[mid/columnSize][mid%columnSize] == target{
             return true
-        }
-        if v < target {
-            l = mid + 1
-        } else {
-            r = mid - 1
+        }else if target > matrix[mid/columnSize][mid%columnSize]{
+            left = mid + 1
+        }else{
+            right = mid - 1
         }
     }
+
     return false
 }
 ```
 
-**复杂度与易错点。** 时间 O(log(mn))，空间 O(1)。这与第 240 题不同：240 只保证各行、各列有序，首尾拼接不一定有序，不能使用这份虚拟一维二分。
-
-**记忆钩子。** “矩阵排成队，除列数找行，模列数找列。”自测：只有一行或一列时，下标换算仍然成立。
-
 ## 34. 在排序数组中查找元素的第一个和最后一个位置
 
-**先读懂题。** 有序数组可能包含重复值，求 target 的整段下标范围。例如 `[5,7,7,8,8,10]` 找 8 得 `[3,4]`，找 6 得 `[-1,-1]`。题目要求 O(log n)，找到一个 8 再向两边扫会在全相同数组上退化为 O(n)。
-
-**把一段范围变成两个分界点。**
-
-```text
-nums：         5  7  7 | 8  8 | 10
-下标：         0  1  2 | 3  4 | 5
-第一个 >=8 的位置：      3
-第一个 > 8 的位置：             5
-答案：                 [3, 5-1]
-```
-
-两次都在 `[l,r)` 里找“第一个满足条件”的位置。若 mid 满足，答案不会在 mid 右边，把 r 收到 mid；若不满足，mid 及其左侧都不可能满足，把 l 移到 mid+1。最后 l=r 就是分界，也可能等于 n，表示整个数组没有满足条件的数。
-
-找第一个 ≥8 的过程：`[0,6)` 的 mid=3 满足，r=3；`[0,3)` 的 mid=1 不满足，l=2；`[2,3)` 的 mid=2 不满足，l=3。注意 mid 满足时不能返回，因为左边可能还有相同值。
-
-**Go 实现。** 用 strict 区分 `>target` 和 `>=target`，无需计算 target+1，避免最大整数溢出。
-
 ```golang
-func searchRange(nums []int, target int) []int {
-    boundary := func(strict bool) int {
-        l, r := 0, len(nums)
-        for l < r {
-            mid := l + (r-l)/2
-            if nums[mid] > target || (!strict && nums[mid] == target) {
-                r = mid
-            } else {
-                l = mid + 1
-            }
-        }
-        return l
-    }
-    lo := boundary(false) // 第一个 >= target
-    if lo == len(nums) || nums[lo] != target {
-        return []int{-1, -1}
-    }
-    after := boundary(true) // 第一个 > target，可能等于 len(nums)
-    return []int{lo, after - 1}
-}
+
 ```
-
-**复杂度与易错点。** 两次二分仍是 O(log n)，空间 O(1)。必须先判断 lo==n，再读 nums[lo]；空数组也靠这个短路判断安全返回。after 指向目标段“后面第一个位置”，所以右端点要减一。
-
-**记忆钩子。** “左边找不小于，右边找大于后退一。”自测：`[2,2,2]` 找 2，两次分界分别为 0 和 3，答案是 `[0,2]`。
 
 ## 33. 搜索旋转排序数组
 
@@ -111,10 +45,10 @@ func searchRange(nums []int, target int) []int {
 
 **整体乱了，但断点最多只有一个。** 中点把当前区间分成两半，至少一半没有跨过断点，因此是有序的。先找出这半边，再问 target 是否落在它的首尾值之间：
 
-| 判断 | 哪边有序 | target 在该边的条件 | 满足时 |
-| --- | --- | --- | --- |
-| nums[l]≤nums[mid] | 左边 | nums[l]≤target<nums[mid] | r=mid-1 |
-| 否则 | 右边 | nums[mid]<target≤nums[r] | l=mid+1 |
+| 判断              | 哪边有序 | target 在该边的条件      | 满足时  |
+| ----------------- | -------- | ------------------------ | ------- |
+| nums[l]≤nums[mid] | 左边     | nums[l]≤target<nums[mid] | r=mid-1 |
+| 否则              | 右边     | nums[mid]<target≤nums[r] | l=mid+1 |
 
 mid 已提前检查是否命中，所以两处靠近 mid 的比较都严格不含 mid。若目标不在有序的半边，它只能在另一半，整块丢弃就有依据。
 
@@ -154,37 +88,22 @@ func search(nums []int, target int) int {
 
 ## 153. 寻找旋转排序数组中的最小值
 
-**先读懂题。** 同样是无重复的旋转有序数组，这次不查指定数，而是找最小值。它位于断点右边，也可能在开头（没有旋转）。
-
-**拿中点与右端点比较。** 想象数组由较高的一段接着较低的一段组成：
-
-```text
-[4, 5, 6, 7, 0, 1, 2]
- 高位递增段    低位递增段
-```
-
-- `nums[mid]>nums[r]`：中点比右端还大，说明从中点走到右端一定跨过了下降断点，最小值严格在 mid 右边，令 l=mid+1。
-- 否则：mid 到 r 没有下降断点，这段最小的就是 mid。全局最小值可能是 mid，也可能更靠左，所以 r=mid，不能把 mid 丢掉。
-
-**手推 `[3,4,5,1,2]`。** 初始 mid=2，5>2，留下 `[3,4]`；mid=3，1<2，收成 `[3,3]`，返回 nums[3]=1。再看未旋转的 `[1,2,3]`：不断把 r 收向左，仍会留下 1，不需要特殊分支。
+二分
 
 **Go 实现。**
 
 ```golang
 func findMin(nums []int) int {
-    l, r := 0, len(nums)-1
-    for l < r {
-        mid := l + (r-l)/2
-        if nums[mid] > nums[r] {
-            l = mid + 1
-        } else {
-            r = mid // mid 自己可能就是最小值，必须保留
-        }
-    }
-    return nums[l]
+	left, right := 0, len(nums)-1
+
+	for left < right {
+		mid := left + (right-left)/2
+		if nums[mid] > nums[right] {
+			left = mid + 1
+		} else {
+			right = mid
+		}
+	}
+	return nums[left]
 }
 ```
-
-**复杂度与易错点。** 时间 O(log n)，空间 O(1)，题目保证数组非空且元素不同。循环用 l<r；收敛成一个元素就已经确定答案。写 l≤r 又用 r=mid，可能在单元素区间永远不退出。
-
-**记忆钩子。** “中点比右大，最小在右边；否则留中点，继续往左缩。”自测：`[2,1]` 应在一次更新后留下下标 1。

@@ -1,20 +1,5 @@
 # 回溯
 
-## 心法总纲
-
-把回溯想成走岔路：在路口选一条路，走到底，把结果记下来，再退回路口试另一条。`path` 是当前走过的路，递归负责向前，撤销负责恢复现场。**递归返回只会退回函数，不会自动撤销你对共享切片、数组、棋盘的修改。**
-
-写之前先回答三问：这一层选什么？什么情况下算一份完整答案？下一层还允许选谁？
-
-| 题型 | 一层选什么 | 什么时候收答案 | 如何避免重复 |
-| --- | --- | --- | --- |
-| 全排列 | 下一个位置放哪个数 | 放满 n 个数 | used 记录本条路径用过谁 |
-| 子集 | 再加入哪个数 | 每个节点，包括空集 | 只往后选，传 i+1 |
-| 组合总和 | 再加哪个候选数 | 剩余目标为 0 | 只往后选，但传 i 允许复用 |
-| 分割回文串 | 当前一段在哪里结束 | 整个字符串切完 | start 指向尚未切的首字符 |
-
-`path` 是反复擦写的草稿纸，答案必须保存“照片”：Go 中用 `append([]int{}, path...)` 拷贝。直接保存 `path` 会共享底层数组，后续改草稿可能把之前的答案一起改掉。
-
 ## 46. 全排列
 
 **先读懂题。** 输入互不相同的数字，输出所有顺序。例如 `[1,2,3]` 有 6 种排列，`[1,2,3]` 与 `[2,1,3]` 算不同答案，但 `[1,1,2]` 不合法，因为同一位置上的输入数字不能用两次。
@@ -206,53 +191,40 @@ func combinationSum(candidates []int, target int) [][]int {
 
 ## 22. 括号生成
 
-**先读懂题。** n 对括号必须全部用上，并且任意一个右括号都有之前的左括号与之配对。n=2 只有 `"(())"` 和 `"()()"`；`")("` 虽然左右数量一样，仍不合法。
-
-**不要先造坏串再筛。** 每个合法括号串的任意前缀都满足“右括号数≤左括号数”。把这个条件放进选择规则，就能从源头禁止无效分支。
-
-- `left<n`：左括号还有剩，可以放 `(`。
-- `right<left`：前面还有没闭合的左括号，可以放 `)`。
-
-```text
-n=2
-"" → "("
-     ├─ "((" → "(()" → "(())"
-     └─ "()" → "()(" → "()()"
-```
-
-以 `"()"` 为例，left=right=1，不能再放右括号；以 `"(("` 为例，left=n=2，不能再放左括号。合法性在每一步都保持，到长度 2n 时自然用完 n 对括号，无须额外验证。
+一共有n对括号，其中左右括号数相同；每次回溯要么选左括号要么右括号，统计二者个数<br>
+当左括号小于n时，可以添加左括号，当右括号数小于左括号时，可以闭合
 
 **Go 实现。**
 
 ```golang
 func generateParenthesis(n int) []string {
-    res := []string{}
-    path := []byte{}
-    var dfs func(left, right int)
-    dfs = func(left, right int) {
-        if len(path) == 2*n {
-            res = append(res, string(path))
-            return
-        }
-        if left < n { // 左括号有库存
-            path = append(path, '(')
-            dfs(left+1, right)
-            path = path[:len(path)-1]
-        }
-        if right < left { // 有尚未配对的左括号，才能闭合
-            path = append(path, ')')
-            dfs(left, right+1)
-            path = path[:len(path)-1]
-        }
-    }
-    dfs(0, 0)
-    return res
+	res := make([]string, 0)
+	path := make([]byte, 0)
+
+	var dfs func(left, right int)
+
+	dfs = func(left, right int) {
+		if len(path) == 2*n {
+			res = append(res, string(path))
+			return
+		}
+
+		if left < n {
+			path = append(path, '(')
+			dfs(left+1, right)
+			path = path[:len(path)-1]
+		}
+
+		if right < left {
+			path = append(path, ')')
+			dfs(left, right+1)
+			path = path[:len(path)-1]
+		}
+	}
+	dfs(0, 0)
+	return res
 }
 ```
-
-**复杂度与易错点。** 合法答案数是第 n 个卡特兰数 Cₙ，时间 O(n·Cₙ)，辅助空间 O(n)，输出空间 O(n·Cₙ)。不记公式也可以给出较松的 O(n·4ⁿ) 上界。两个选择必须是独立的 if，不能写成 if/else，否则有时两条合法分支只走了一条。
-
-**记忆钩子。** “左边看库存，右边看欠账。”自测：在路径 `"(()"` 上，左右两种括号是否都能继续放，取决于 n，而不只是当前最后一个字符。
 
 ## 79. 单词搜索
 
