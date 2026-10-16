@@ -116,42 +116,31 @@ func swapPairs(head *ListNode) *ListNode {
 
 ## 138. 随机链表的复制
 
-**先读懂题。** 每个节点除 Next 外还有 Random，可以指向任意节点或 nil。深拷贝要求创建全新节点，而且新节点的 Next、Random 都只能指向新链表内部，不能偷偷连回旧链表。
+主要就是因为有Random，所以没办法遍历复制，有可能Random还没有初始化出来<br>
+用一个哈希表先把原链表整体复制出来一份，然后再遍历复制的链表，把Next和Random指针复制即可
 
-**为什么先造人再牵线？** 扫到 A 时，A.Random 可能指向后面尚未复制的 C。与其当场递归追 Random 并处理环，不如第一遍把所有新节点建好，第二遍再统一接线。
-
-map 的含义是 `旧节点地址 → 对应新节点地址`。如果旧 A 指向旧 C，新 A 就应该指向 `map[旧 C]`。不能用 Val 当 key，因为两个节点可能值相同，却是不同的人。
-
-**手推一遍。**
-
-```text
-旧：A(7) → B(7) → C(9) → nil
-Random：A→C，B→A，C→C
-
-第一遍：建立 A→A'、B→B'、C→C' 的映射
-第二遍：A'.Next=B'，A'.Random=C'
-        B'.Next=C'，B'.Random=A'
-        C'.Next=nil，C'.Random=C'
-```
-
-两个值为 7 的节点没有混在一起；自指向的 Random 也只需一次查表，不会导致死循环。
-
-**Go 实现。** Node 由题目提供，Next 与 Random 都是 `*Node`。
+\*\*Go 实现。
 
 ```golang
 func copyRandomList(head *Node) *Node {
-    if head == nil {
-        return nil
-    }
-    m := map[*Node]*Node{}
-    for p := head; p != nil; p = p.Next {
-        m[p] = &Node{Val: p.Val} // 第一遍只分配新节点
-    }
-    for p := head; p != nil; p = p.Next {
-        m[p].Next = m[p.Next]
-        m[p].Random = m[p.Random] // 旧目标查出新目标，而非直接复制旧指针
-    }
-    return m[head]
+	if head == nil {
+		return nil
+	}
+
+	nodeMap := make(map[*Node]*Node)
+
+	for cur := head; cur != nil; cur = cur.Next {
+		nodeMap[cur] = &Node{Val: cur.Val}
+	}
+
+	for cur := head; cur != nil; cur = cur.Next {
+		copyNode := nodeMap[cur]
+
+		copyNode.Next = nodeMap[cur.Next]
+		copyNode.Random = nodeMap[cur.Random]
+	}
+
+	return nodeMap[head]
 }
 ```
 
@@ -161,67 +150,11 @@ func copyRandomList(head *Node) *Node {
 
 ## 148. 排序链表
 
-**先读懂题。** 把链表按节点值升序排列，目标时间 O(n log n)。链表不能像数组那样 O(1) 跳到中间位置，但可以顺着 Next 拆成两段、再顺着两段合并，因此适合归并排序。
-
-**递归究竟在做什么？** 约定 `sortList(head)` 返回“这一段排好后的头”。当前层只做三件事：找中间、断成两半；让递归替两半排序；把两条已排序链表合并。空链表或只有一个节点已经有序，直接返回，递归由此停止。
-
-```text
-4 → 2 → 1 → 3
-    拆成
-[4 → 2]     [1 → 3]
-   再拆       再拆
-[4] [2]     [1] [3]
-   合并       合并
-[2 → 4]     [1 → 3]
-    最后合并：1 → 2 → 3 → 4
-```
-
-**中点与断开。** slow、fast 都从 head 出发，fast 每次走两步，slow 走一步。这里让 slow 停在左半段尾部，右半段头是 slow.Next。必须先保存右头，再令 `slow.Next=nil`，否则左半段仍连着右半段，递归规模没有真正缩小。
-
-合并时，两边的头都是各自剩余节点中最小的，取较小头接入答案就不会错过更小值。一边耗尽后，另一边整段已经有序，直接接到尾部。
-
 **Go 实现。**
 
 ```golang
-func sortList(head *ListNode) *ListNode {
-    if head == nil || head.Next == nil {
-        return head
-    }
-    slow, fast := head, head
-    for fast.Next != nil && fast.Next.Next != nil {
-        slow = slow.Next
-        fast = fast.Next.Next
-    }
-    mid := slow.Next // 保存右半段，随后才能断开左半段
-    slow.Next = nil // 断开
-    return mergeTwo(sortList(head), sortList(mid))
-}
 
-func mergeTwo(a, b *ListNode) *ListNode {
-    dummy := &ListNode{}
-    cur := dummy
-    for a != nil && b != nil {
-        if a.Val <= b.Val {
-            cur.Next = a
-            a = a.Next
-        } else {
-            cur.Next = b
-            b = b.Next
-        }
-        cur = cur.Next // cur 始终是已经合并好的尾节点
-    }
-    if a != nil {
-        cur.Next = a
-    } else {
-        cur.Next = b
-    }
-    return dummy.Next
-}
 ```
-
-**复杂度与易错点。** 每层总共扫描 O(n)，均分约 log n 层，时间 O(n log n)。本实现额外空间 **O(log n)**，来自递归栈，不能因为只改 Next 就声称 O(1)。题目进阶若要求常数空间，可改成自底向上的 1、2、4、8 长度分段归并。
-
-**记忆钩子。** “拆到一个自带顺序，两队比头重新牵手。”自测：两节点链表必须拆成各一个；如果某种找中点写法让左半仍是两个，递归会停不下来。
 
 ## 146. LRU 缓存
 
