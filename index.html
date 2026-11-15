@@ -25,7 +25,6 @@
 <div id="progress"></div>
 <header class="site-head" id="head">
   <a class="brand" href="#/" aria-label="Field Notes on AI 首页">
-    <span class="brand-seal" aria-hidden="true">札</span>
     <span class="brand-name">Field Notes <em>on</em> AI</span>
   </a>
   <nav class="nav" id="nav" aria-label="版块"></nav>
@@ -383,7 +382,6 @@
             '<section class="hero">' +
               '<div class="hero-top"><span>Field Notes</span><span>' + top.length + ' 个版块 · ' + notes + ' 篇笔记</span></div>' +
               '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
-              '<div class="seal" aria-hidden="true">札記</div>' +
             '</section>' +
             (doc.hasBody ? '<section class="note">' + doc.el.innerHTML + '</section>' : '') +
             secHead('版块', 'Sections') + modRows(top, true, '准备中'),
