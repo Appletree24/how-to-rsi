@@ -94,11 +94,98 @@
       }
     }
   });
+  // ---------- math: $…$, \(…\) inline; $$…$$, \[…\] display ----------
+  // marked only emits placeholders; KaTeX renders them after sanitising.
+  function mathHtml(tex, display, block) {
+    var tag = block ? 'div' : 'span';
+    return '<' + tag + ' class="math' + (display ? ' math-display' : '') + '">' + esc(tex.trim()) + '</' + tag + '>';
+  }
+  var MATH_BLOCK = [
+    /^ {0,3}\$\$((?:(?!\$\$)[\s\S])+)\$\$[ \t]*(?:\n+|$)/,
+    // \[ … \] only as its own block: "\[" mid-sentence is usually an escaped bracket
+    /^ {0,3}\\\[[ \t]*\n((?:(?!\\\])[\s\S])+)\n {0,3}\\\][ \t]*(?:\n+|$)/,
+    /^ {0,3}\\\[([^\n]+?)\\\][ \t]*(?:\n+|$)/
+  ];
+  var MATH_INLINE = [
+    [/^\$\$((?:(?!\$\$)[\s\S])+)\$\$/, true],
+    [/^\\\(((?:(?!\\\))[\s\S])+)\\\)/, false],
+    // $…$: no space just inside the dollars, no digit right after ("$5 and $10" stays text)
+    [/^\$(?!\s)((?:\\.|[^\\$`\n])+?)(?<!\s)\$(?!\d)/, false]
+  ];
+  marked.use({
+    extensions: [{
+      name: 'mathBlock', level: 'block',
+      start: function (src) {
+        // marked passes src.slice(1) here, so only a newline marks a line start
+        var m = /\n {0,3}(\$\$|\\\[)/.exec(src);
+        return m ? m.index + 1 : undefined;
+      },
+      tokenizer: function (src) {
+        for (var i = 0; i < MATH_BLOCK.length; i++) {
+          var m = MATH_BLOCK[i].exec(src);
+          if (m) return { type: 'mathBlock', raw: m[0], text: m[1] };
+        }
+      },
+      renderer: function (t) { return mathHtml(t.text, true, true); }
+    }, {
+      name: 'mathInline', level: 'inline',
+      start: function (src) {
+        var i = src.search(/\$|\\\(/);
+        return i < 0 ? undefined : i;
+      },
+      tokenizer: function (src) {
+        for (var i = 0; i < MATH_INLINE.length; i++) {
+          var m = MATH_INLINE[i][0].exec(src);
+          if (m) return { type: 'mathInline', raw: m[0], text: m[1], display: MATH_INLINE[i][1] };
+        }
+      },
+      renderer: function (t) { return mathHtml(t.text, t.display, false); }
+    }]
+  });
+
+  var katexReady = null;
+  function loadAsset(tag, attrs) {
+    return new Promise(function (ok) {
+      var el = document.createElement(tag);
+      for (var k in attrs) el[k] = attrs[k];
+      el.onload = el.onerror = ok;
+      document.head.appendChild(el);
+    });
+  }
+  function loadKatex() {
+    if (!katexReady) {
+      katexReady = Promise.all([
+        loadAsset('link', { rel: 'stylesheet', href: 'vendor/katex/katex.min.css' }),
+        loadAsset('script', { src: 'vendor/katex/katex.min.js' })
+      ]);
+    }
+    return katexReady;
+  }
+  // fetch a markdown file; pull in KaTeX first only if it may contain math
+  function fetchMd(path) {
+    return fetchText(path).then(function (md) {
+      return /\$|\\[(\[]/.test(md) ? loadKatex().then(function () { return md; }) : md;
+    });
+  }
+  function renderMath(root) {
+    if (!window.katex) return;
+    root.querySelectorAll('.math').forEach(function (el) {
+      try {
+        katex.render(el.textContent, el, {
+          displayMode: el.classList.contains('math-display'),
+          throwOnError: false, output: 'htmlAndMathml'
+        });
+        el.classList.add('ok');
+      } catch (e) {}
+    });
+  }
+
   // parse markdown into a detached div and lift out the first h1
   function parse(md) {
     slugCounts = {};
     var d = document.createElement('div');
     d.innerHTML = DOMPurify.sanitize(marked.parse(md));
+    renderMath(d);
     var h1 = d.querySelector('h1');
     var title = null;
     if (h1) { title = { html: h1.innerHTML, text: h1.textContent }; h1.remove(); }
@@ -373,7 +460,7 @@
 
       // home
       if (!modId) {
-        return fetchText('posts/home.md').then(function (md) {
+        return fetchMd('posts/home.md').then(function (md) {
           var doc = parse(md);
           var top = topModules(data);
           var notes = top.reduce(function (n, m) { return n + (m.steps || []).length; }, 0);
@@ -398,7 +485,7 @@
 
       // section page
       if (!slug) {
-        return fetchText('posts/' + mod.id + '/index.md').then(function (md) {
+        return fetchMd('posts/' + mod.id + '/index.md').then(function (md) {
           var doc = parse(md);
           var children = childrenOf(data, mod);
           var steps = mod.steps || [];
@@ -430,7 +517,7 @@
       }
       if (idx < 0) throw new Error('no step');
       var step = mod.steps[idx];
-      return fetchText('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
+      return fetchMd('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
         var doc = parse(md);
         currentPath = path;
         setContent(

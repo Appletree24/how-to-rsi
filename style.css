@@ -569,6 +569,21 @@ td:first-child { font-weight: 600; }
 tbody tr { transition: background-color 0.2s ease; }
 tbody tr:hover { background: var(--paper-2); }
 
+/* math (KaTeX) */
+.math:not(.ok) { font-family: var(--mono); font-size: 0.86em; color: var(--ink-2); }
+div.math { margin: 1.6em 0; }
+div.math:not(.ok) { white-space: pre-wrap; text-align: center; }
+.katex { font-size: 1.1em; text-rendering: auto; }
+.katex-display {
+  margin: 1.6em 0; padding: 0.25em 0;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: thin;
+}
+div.math > .katex-display { margin: 0; }
+.katex-display > .katex { white-space: nowrap; }
+.prose li .katex-display { margin: 0.8em 0; }
+.katex .katex-error, .katex-error { color: var(--acc); font-family: var(--mono); font-size: 0.86em; }
+td .katex, th .katex { font-size: 1.05em; }
+
 /* previous / next */
 .step-nav {
   display: grid; grid-template-columns: 1fr 1fr;
