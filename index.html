@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field Notes on AI</title>
-<meta name="description" content="AI 相关的笔记：机制、评测、实验和想法。">
+<meta name="description" content="Field notes on AI: mechanisms, evaluation, experiments and ideas.">
 <meta name="theme-color" content="#f3efe6">
 <script>
 (function () {
@@ -18,37 +18,41 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..900;1,8..60,400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="progress"></div>
 <header class="site-head" id="head">
-  <a class="brand" href="#/" aria-label="Field Notes on AI 首页">
-    <span class="brand-name">Field Notes <em>on</em> AI</span>
-  </a>
-  <nav class="nav" id="nav" aria-label="版块"></nav>
-  <button class="icon-btn" id="theme" type="button" aria-label="切换明暗主题"><span class="ico-theme"></span></button>
-  <button class="icon-btn menu-btn" id="menu" type="button" aria-label="目录" aria-expanded="false"><span></span><span></span></button>
+  <div class="wrap head-in">
+    <a class="brand" href="#/" aria-label="Field Notes on AI — home">
+      <span class="brand-name">Field Notes <em>on</em> AI</span>
+    </a>
+    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <button class="icon-btn" id="theme" type="button" aria-label="Toggle light / dark theme"><span class="ico-theme"></span></button>
+    <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+  </div>
   <div id="read"></div>
 </header>
 
-<div class="layout">
-  <aside class="side" id="side" aria-label="导航"></aside>
+<div class="layout wrap">
+  <aside class="side" id="side" aria-label="Navigation"></aside>
   <main class="page">
     <article id="content"></article>
   </main>
-  <aside class="toc" id="toc" aria-label="本页大纲"></aside>
+  <aside class="toc" id="toc" aria-label="On this page"></aside>
 </div>
 <div class="scrim" id="scrim"></div>
 
 <footer class="site-foot">
-  <div class="foot-top">
-    <span>Field Notes on AI</span>
-    <nav id="foot-nav" aria-label="页脚导航"></nav>
-    <button type="button" id="to-top">回到顶部 ↑</button>
+  <div class="wrap">
+    <div class="foot-top">
+      <span>Field Notes on AI</span>
+      <nav id="foot-nav" aria-label="Footer"></nav>
+      <button type="button" id="to-top">Back to top ↑</button>
+    </div>
+    <div class="foot-mark" aria-hidden="true">Field <em>Notes</em></div>
   </div>
-  <div class="foot-mark" aria-hidden="true">Field <em>Notes</em></div>
 </footer>
 
 <script src="vendor/marked.min.js"></script>
@@ -90,7 +94,7 @@
       }
     }
   });
-  // 解析 markdown，返回一个游离的 div；顺手把第一个 h1 摘出来
+  // parse markdown into a detached div and lift out the first h1
   function parse(md) {
     slugCounts = {};
     var d = document.createElement('div');
@@ -134,57 +138,54 @@
     return data.modules.filter(function (c) { return c.id.indexOf(mod.id + '/') === 0; });
   }
 
-  // ---------- 组件 ----------
-  function secHead(zh, en) {
-    return '<div class="sec-head"><b>' + zh + '</b><span>' + en + '</span></div>';
+  // ---------- components ----------
+  function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+  function secHead(title, aside) {
+    return '<div class="sec-head"><b>' + title + '</b><span>' + aside + '</span></div>';
   }
 
-  // 刊头：在第一个虚词前换行，虚词用斜体朱红
+  // nameplate: small connecting words are set in accent italic
   function mastHtml(title) {
     var small = /^(on|of|in|for|and|the|to|a|an|at|by)$/i;
-    var lines = [[]];
-    title.split(/\s+/).forEach(function (w, i) {
-      if (small.test(w)) {
-        if (i > 0 && lines.length === 1) lines.push([]);
-        lines[lines.length - 1].push('<em>' + esc(w) + '</em>');
-      } else {
-        lines[lines.length - 1].push(esc(w));
-      }
-    });
-    return lines.map(function (l) {
-      return '<span class="l"><span>' + l.join(' ') + '</span></span>';
-    }).join('');
+    return '<span>' + title.split(/\s+/).map(function (w) {
+      return small.test(w) ? '<em>' + esc(w) + '</em>' : esc(w);
+    }).join(' ') + '</span>';
   }
 
-  function modRows(mods, withSteps, emptyLabel) {
-    return '<div class="idx">' + mods.map(function (m, i) {
+  // ruled columns: one per section, each listing its notes
+  function modCols(mods) {
+    return '<div class="cols-wrap"><div class="cols">' + mods.map(function (m, i) {
       var steps = m.steps || [];
       var list = '';
-      if (withSteps && steps.length) {
-        list = '<ul class="idx-steps">' + steps.slice(0, 4).map(function (s) {
-          return '<li><a href="#/' + m.id + '/' + s.slug + '">' + esc(s.title) + '</a></li>';
+      if (steps.length) {
+        list = '<ul class="col-list">' + steps.slice(0, 5).map(function (s) {
+          return '<li><a href="#/' + m.id + '/' + s.slug + '">' +
+            '<span class="t">' + esc(s.title) + '</span><span class="a">→</span>' +
+            (s.blurb ? '<span class="b">' + esc(s.blurb) + '</span>' : '') +
+          '</a></li>';
         }).join('') + '</ul>';
       }
-      return '<div class="idx-row">' +
-        '<span class="idx-num">' + pad(i + 1) + '</span>' +
-        '<div class="idx-main">' +
-          '<a class="idx-name" href="#/' + m.id + '">' + esc(m.name) + '</a>' +
-          '<p class="idx-desc">' + esc(m.desc) + '</p>' + list +
-        '</div>' +
-        '<span class="idx-meta">' + (steps.length ? steps.length + ' 节' : emptyLabel) + '</span>' +
-      '</div>';
-    }).join('') + '</div>';
+      return '<section class="col">' +
+        '<div class="col-top"><span class="col-num">' + pad(i + 1) + '</span>' +
+          '<span>' + (steps.length ? plural(steps.length, 'note') : 'Topic') + '</span></div>' +
+        '<h2 class="col-name"><a href="#/' + m.id + '">' + esc(m.name) + '</a></h2>' +
+        '<p class="col-desc">' + esc(m.desc) + '</p>' + list +
+        '<a class="col-more" href="#/' + m.id + '">' +
+          (steps.length > 5 ? 'All ' + steps.length + ' notes' : 'Open') + ' →</a>' +
+      '</section>';
+    }).join('') + '</div></div>';
   }
 
   function stepRows(mod) {
-    return '<div class="idx sm">' + mod.steps.map(function (s, i) {
+    return '<div class="idx">' + mod.steps.map(function (s, i) {
       return '<a class="idx-row" href="#/' + mod.id + '/' + s.slug + '">' +
         '<span class="idx-num">' + pad(i + 1) + '</span>' +
         '<div class="idx-main">' +
           '<span class="idx-name">' + esc(s.title) + '</span>' +
           (s.blurb ? '<p class="idx-desc">' + esc(s.blurb) + '</p>' : '') +
         '</div>' +
-        '<span class="idx-meta">阅读</span>' +
+        '<span class="idx-meta">Read</span>' +
       '</a>';
     }).join('') + '</div>';
   }
@@ -192,12 +193,12 @@
   function stepNav(mod, idx) {
     var prev = mod.steps[idx - 1], next = mod.steps[idx + 1];
     if (!prev && !next) return '';
-    var out = '<nav class="step-nav" aria-label="上一节 / 下一节">';
+    var out = '<nav class="step-nav" aria-label="Previous / next">';
     out += prev
-      ? '<a class="step-link prev" href="#/' + mod.id + '/' + prev.slug + '"><small>← 上一节</small><span>' + esc(prev.title) + '</span></a>'
+      ? '<a class="step-link prev" href="#/' + mod.id + '/' + prev.slug + '"><small>← Previous</small><span>' + esc(prev.title) + '</span></a>'
       : '<span></span>';
     out += next
-      ? '<a class="step-link next" href="#/' + mod.id + '/' + next.slug + '"><small>下一节 →</small><span>' + esc(next.title) + '</span></a>'
+      ? '<a class="step-link next" href="#/' + mod.id + '/' + next.slug + '"><small>Next →</small><span>' + esc(next.title) + '</span></a>'
       : '<span></span>';
     return out + '</nav>';
   }
@@ -209,7 +210,7 @@
     var total = cjk + words;
     if (total < 300) return '';
     var min = Math.max(1, Math.round(cjk / 450 + words / 220));
-    return '<div class="art-meta"><span>约 ' + min + ' 分钟</span><span>' + total.toLocaleString('en-US') + ' 字</span></div>';
+    return '<div class="art-meta"><span>' + min + ' min read</span><span>' + total.toLocaleString('en-US') + ' words</span></div>';
   }
 
   function artHead(o) {
@@ -222,7 +223,7 @@
     '</header>';
   }
 
-  // ---------- 渲染后的增强 ----------
+  // ---------- post-render enhancements ----------
   function setContent(html, kind) {
     document.body.classList.remove('is-home', 'is-module', 'is-post');
     document.body.classList.add('is-' + kind);
@@ -239,7 +240,7 @@
       var fig = document.createElement('figure');
       fig.className = 'code';
       fig.innerHTML = '<figcaption><span>' + esc(lang || 'text') + '</span>' +
-        '<button type="button" class="copy">复制</button></figcaption>';
+        '<button type="button" class="copy">Copy</button></figcaption>';
       pre.parentNode.insertBefore(fig, pre);
       fig.appendChild(pre);
     });
@@ -262,11 +263,11 @@
     content.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(function (h) {
       var a = document.createElement('a');
       a.className = 'h-anchor'; a.href = base + '#' + h.id;
-      a.setAttribute('aria-label', '本节链接'); a.textContent = '#';
+      a.setAttribute('aria-label', 'Link to this section'); a.textContent = '#';
       h.appendChild(a);
     });
 
-    var blocks = content.querySelectorAll('.hero-top, .note, .sec-head, .idx-row, .art-head > *, .prose, .step-nav');
+    var blocks = content.querySelectorAll('.hero-top, .note, .sec-head, .col, .idx-row, .art-head > *, .prose, .step-nav');
     blocks.forEach(function (el, i) {
       el.classList.add('rise');
       el.style.animationDelay = Math.min(i * 55, 660) + 'ms';
@@ -285,7 +286,7 @@
   }
 
   function outlineHtml(outline, base) {
-    return '<div class="side-label">本页大纲</div>' + outline.map(function (h) {
+    return '<div class="side-label">On this page</div>' + outline.map(function (h) {
       return '<a class="side-outline d' + h.depth + '" data-h="' + h.id + '" href="' + base + '#' + h.id + '">' + esc(h.text) + '</a>';
     }).join('');
   }
@@ -301,7 +302,7 @@
       return '<a href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
     }).join('');
 
-    var out = '<div class="side-group"><div class="side-label">版块</div>';
+    var out = '<div class="side-group"><div class="side-label">Sections</div>';
     top.forEach(function (m) {
       out += '<a class="side-item' + (isOn(m) ? ' on' : '') + '" href="#/' + m.id + '">' + esc(m.name) + '</a>';
     });
@@ -319,7 +320,7 @@
     if (mod) {
       var children = childrenOf(data, mod);
       if (children.length) {
-        out += '<div class="side-group"><div class="side-label">专题</div>';
+        out += '<div class="side-group"><div class="side-label">Topics</div>';
         children.forEach(function (c) {
           out += '<a class="side-item" href="#/' + c.id + '">' + esc(c.name) + '</a>';
         });
@@ -335,7 +336,7 @@
     tocEl.innerHTML = ol;
   }
 
-  // ---------- 路由 ----------
+  // ---------- routing ----------
   function scrollToAnchor(anchor, smooth) {
     if (!anchor) { window.scrollTo(0, 0); return; }
     var el = document.getElementById(anchor);
@@ -354,7 +355,7 @@
     var parts = path.split('/');
     closeDrawer();
 
-    // 同一页内的锚点跳转：不重新拉取、不重绘
+    // in-page anchor: no refetch, no re-render
     if (path === currentPath) { scrollToAnchor(anchor, true); return; }
 
     getManifest().then(function (data) {
@@ -370,7 +371,7 @@
         slug = parts[2];
       }
 
-      // 首页
+      // home
       if (!modId) {
         return fetchText('posts/home.md').then(function (md) {
           var doc = parse(md);
@@ -380,11 +381,12 @@
           renderChrome(data, null, null);
           setContent(
             '<section class="hero">' +
-              '<div class="hero-top"><span>Field Notes</span><span>' + top.length + ' 个版块 · ' + notes + ' 篇笔记</span></div>' +
+              '<div class="hero-top"><span>' + plural(top.length, 'section') + '</span>' +
+                '<span><i></i>Field Notes</span><span>' + plural(notes, 'note') + '</span></div>' +
               '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
             '</section>' +
             (doc.hasBody ? '<section class="note">' + doc.el.innerHTML + '</section>' : '') +
-            secHead('版块', 'Sections') + modRows(top, true, '准备中'),
+            secHead('Sections', plural(top.length, 'section')) + modCols(top),
             'home');
           spyHeads = [];
           document.title = SITE;
@@ -394,7 +396,7 @@
       var mod = findMod(data, modId);
       if (!mod) throw new Error('no module');
 
-      // 版块页
+      // section page
       if (!slug) {
         return fetchText('posts/' + mod.id + '/index.md').then(function (md) {
           var doc = parse(md);
@@ -407,21 +409,21 @@
             artHead({
               back: parent ? '#/' + parent.id : '#/',
               backLabel: parent ? parent.name : SITE,
-              kicker: steps.length ? '共 ' + steps.length + ' 节' : (children.length ? children.length + ' 个专题' : ''),
+              kicker: steps.length ? plural(steps.length, 'note') : (children.length ? plural(children.length, 'topic') : ''),
               title: doc.title ? doc.title.html : esc(mod.name),
               lede: doc.hasBody ? '' : mod.desc,
               meta: readStats(doc.el)
             }) +
             (doc.hasBody ? '<div class="prose">' + doc.el.innerHTML + '</div>' : '') +
-            (steps.length ? secHead('目录', 'Contents') + stepRows(mod) : '') +
-            (children.length ? secHead('专题', 'Topics') + modRows(children, false, '专题') : ''),
+            (steps.length ? secHead('Contents', plural(steps.length, 'note')) + stepRows(mod) : '') +
+            (children.length ? secHead('Topics', plural(children.length, 'topic')) + modCols(children) : ''),
             'module');
           document.title = mod.name + ' · ' + SITE;
           renderChrome(data, modId, null, outlineFromContent());
         });
       }
 
-      // 文章页
+      // note page
       var idx = -1;
       for (var i = 0; i < mod.steps.length; i++) {
         if (mod.steps[i].slug === slug) { idx = i; break; }
@@ -451,7 +453,7 @@
       currentPath = null;
       spyHeads = [];
       if (manifest) renderChrome(manifest, null, null);
-      setContent('<div class="missing"><b>404</b><p>没有这个页面。<a href="#/">回到首页</a></p></div>', 'module');
+      setContent('<div class="missing"><b>404</b><p>Page not found. <a href="#/">Back to home</a></p></div>', 'module');
     }).finally(function () {
       if (anchor) setTimeout(function () { scrollToAnchor(anchor, true); }, 80);
       else window.scrollTo(0, 0);
@@ -459,7 +461,7 @@
     });
   }
 
-  // ---------- 交互 ----------
+  // ---------- interactions ----------
   function closeDrawer() {
     document.body.classList.remove('drawer-open');
     $('menu').setAttribute('aria-expanded', 'false');
@@ -492,8 +494,8 @@
     if (!btn) return;
     var pre = btn.closest('.code').querySelector('pre');
     var done = function () {
-      btn.textContent = '已复制'; btn.classList.add('ok');
-      setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+      btn.textContent = 'Copied'; btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 1600);
     };
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(pre.textContent).then(done, function () {});
