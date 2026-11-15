@@ -5,65 +5,109 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Field Notes on AI</title>
 <meta name="description" content="AI 相关的笔记：机制、评测、实验和想法。">
+<meta name="theme-color" content="#f3efe6">
+<script>
+(function () {
+  var t = null;
+  try { t = localStorage.getItem('theme'); } catch (e) {}
+  if (t !== 'dark' && t !== 'light') {
+    t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  document.documentElement.setAttribute('data-theme', t);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="vendor/hl-github.css">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400..900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="progress"></div>
-<header class="site-head">
-  <a class="brand" href="#/">Field Notes on AI</a>
-  <span class="brand-sub">FIELD NOTES</span>
+<header class="site-head" id="head">
+  <a class="brand" href="#/" aria-label="Field Notes on AI 首页">
+    <span class="brand-seal" aria-hidden="true">札</span>
+    <span class="brand-name">Field Notes <em>on</em> AI</span>
+  </a>
+  <nav class="nav" id="nav" aria-label="版块"></nav>
+  <button class="icon-btn" id="theme" type="button" aria-label="切换明暗主题"><span class="ico-theme"></span></button>
+  <button class="icon-btn menu-btn" id="menu" type="button" aria-label="目录" aria-expanded="false"><span></span><span></span></button>
+  <div id="read"></div>
 </header>
 
 <div class="layout">
-  <aside class="side" id="side"></aside>
+  <aside class="side" id="side" aria-label="导航"></aside>
   <main class="page">
-    <article id="content"><p>加载中…</p></article>
+    <article id="content"></article>
   </main>
+  <aside class="toc" id="toc" aria-label="本页大纲"></aside>
 </div>
+<div class="scrim" id="scrim"></div>
+
+<footer class="site-foot">
+  <div class="foot-top">
+    <span>Field Notes on AI</span>
+    <nav id="foot-nav" aria-label="页脚导航"></nav>
+    <button type="button" id="to-top">回到顶部 ↑</button>
+  </div>
+  <div class="foot-mark" aria-hidden="true">Field <em>Notes</em></div>
+</footer>
 
 <script src="vendor/marked.min.js"></script>
 <script src="vendor/highlight.min.js"></script>
 <script src="vendor/purify.min.js"></script>
 <script>
 (function () {
-  var content = document.getElementById('content');
+  var SITE = 'Field Notes on AI';
+  var $ = function (id) { return document.getElementById(id); };
+  var root = document.documentElement;
+  var content = $('content'), side = $('side'), tocEl = $('toc');
+  var progress = $('progress'), readBar = $('read'), head = $('head');
   var manifest = null;
-  var progress = document.getElementById('progress');
+  var currentPath = null;
+  var spyHeads = [], spyCur = null, hasProse = false;
 
-  // marked: heading ids
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // ---------- markdown ----------
   var slugCounts = {};
   function slugify(s) {
     return s.toLowerCase().trim()
       .replace(/<[^>]+>/g, '')
-      .replace(/[^\w\u4e00-\u9fff]+/g, '-')
+      .replace(/[^\w一-鿿]+/g, '-')
       .replace(/^-+|-+$/g, '');
   }
   marked.use({
     renderer: {
       heading: function (token) {
-        var text = token.text;
-        var base = slugify(text) || 'section';
+        var base = slugify(token.text) || 'section';
         var n = (slugCounts[base] = (slugCounts[base] || 0) + 1);
         var id = n > 1 ? base + '-' + n : base;
         return '<h' + token.depth + ' id="' + id + '">' + this.parser.parseInline(token.tokens) + '</h' + token.depth + '>';
       }
     }
   });
-
-  function barStart() {
-    progress.classList.remove('done');
-    progress.classList.add('run');
+  // 解析 markdown，返回一个游离的 div；顺手把第一个 h1 摘出来
+  function parse(md) {
+    slugCounts = {};
+    var d = document.createElement('div');
+    d.innerHTML = DOMPurify.sanitize(marked.parse(md));
+    var h1 = d.querySelector('h1');
+    var title = null;
+    if (h1) { title = { html: h1.innerHTML, text: h1.textContent }; h1.remove(); }
+    return { el: d, title: title, hasBody: d.textContent.trim().length > 0 };
   }
+
+  // ---------- loading bar ----------
+  function barStart() { progress.classList.remove('done'); progress.classList.add('run'); }
   function barDone() {
-    progress.classList.remove('run');
-    progress.classList.add('done');
+    progress.classList.remove('run'); progress.classList.add('done');
     setTimeout(function () { progress.classList.remove('done'); }, 450);
   }
-
   function fetchText(path) {
     barStart();
     return fetch(path, { cache: 'no-cache' }).then(function (res) {
@@ -71,24 +115,6 @@
       return res.text();
     }).finally(barDone);
   }
-
-  function setContent(html) {
-    slugCounts = {};
-    content.innerHTML = html;
-    content.querySelectorAll('pre code').forEach(function (el) {
-      try { hljs.highlightElement(el); } catch (e) {}
-    });
-    var blocks = content.querySelectorAll('p, h1, h2, h3, ul, ol, pre, table, blockquote, .mod-card, .step-item, .step-nav, .mod-head, .crumb');
-    blocks.forEach(function (el, i) {
-      el.classList.add('rise');
-      el.style.animationDelay = Math.min(i * 45, 500) + 'ms';
-    });
-  }
-
-  function renderMd(text) {
-    return DOMPurify.sanitize(marked.parse(text));
-  }
-
   function getManifest() {
     if (manifest) return Promise.resolve(manifest);
     return fetchText('posts/index.json').then(function (t) {
@@ -96,96 +122,225 @@
       return manifest;
     });
   }
+  function findMod(data, id) {
+    for (var i = 0; i < data.modules.length; i++) {
+      if (data.modules[i].id === id) return data.modules[i];
+    }
+    return null;
+  }
+  function topModules(data) {
+    return data.modules.filter(function (m) { return !m.hidden && m.id.indexOf('/') < 0; });
+  }
+  function childrenOf(data, mod) {
+    return data.modules.filter(function (c) { return c.id.indexOf(mod.id + '/') === 0; });
+  }
 
-  function moduleCards(modules, showHidden) {
-    var items = modules.filter(function (m) { return showHidden || !m.hidden; }).map(function (m) {
-      var n = (m.steps || []).length;
-      var count = n ? n + ' 节' : '准备中';
-      return '<a class="mod-card" href="#/' + m.id + '">' +
-        '<span class="mod-name">' + m.name + '</span>' +
-        '<span class="mod-desc">' + m.desc + '</span>' +
-        '<span class="mod-count">' + count + '</span>' +
-      '</a>';
+  // ---------- 组件 ----------
+  function secHead(zh, en) {
+    return '<div class="sec-head"><b>' + zh + '</b><span>' + en + '</span></div>';
+  }
+
+  // 刊头：在第一个虚词前换行，虚词用斜体朱红
+  function mastHtml(title) {
+    var small = /^(on|of|in|for|and|the|to|a|an|at|by)$/i;
+    var lines = [[]];
+    title.split(/\s+/).forEach(function (w, i) {
+      if (small.test(w)) {
+        if (i > 0 && lines.length === 1) lines.push([]);
+        lines[lines.length - 1].push('<em>' + esc(w) + '</em>');
+      } else {
+        lines[lines.length - 1].push(esc(w));
+      }
+    });
+    return lines.map(function (l) {
+      return '<span class="l"><span>' + l.join(' ') + '</span></span>';
     }).join('');
-    return '<div class="mod-list">' + items + '</div>';
+  }
+
+  function modRows(mods, withSteps, emptyLabel) {
+    return '<div class="idx">' + mods.map(function (m, i) {
+      var steps = m.steps || [];
+      var list = '';
+      if (withSteps && steps.length) {
+        list = '<ul class="idx-steps">' + steps.slice(0, 4).map(function (s) {
+          return '<li><a href="#/' + m.id + '/' + s.slug + '">' + esc(s.title) + '</a></li>';
+        }).join('') + '</ul>';
+      }
+      return '<div class="idx-row">' +
+        '<span class="idx-num">' + pad(i + 1) + '</span>' +
+        '<div class="idx-main">' +
+          '<a class="idx-name" href="#/' + m.id + '">' + esc(m.name) + '</a>' +
+          '<p class="idx-desc">' + esc(m.desc) + '</p>' + list +
+        '</div>' +
+        '<span class="idx-meta">' + (steps.length ? steps.length + ' 节' : emptyLabel) + '</span>' +
+      '</div>';
+    }).join('') + '</div>';
+  }
+
+  function stepRows(mod) {
+    return '<div class="idx sm">' + mod.steps.map(function (s, i) {
+      return '<a class="idx-row" href="#/' + mod.id + '/' + s.slug + '">' +
+        '<span class="idx-num">' + pad(i + 1) + '</span>' +
+        '<div class="idx-main">' +
+          '<span class="idx-name">' + esc(s.title) + '</span>' +
+          (s.blurb ? '<p class="idx-desc">' + esc(s.blurb) + '</p>' : '') +
+        '</div>' +
+        '<span class="idx-meta">阅读</span>' +
+      '</a>';
+    }).join('') + '</div>';
   }
 
   function stepNav(mod, idx) {
-    var out = '<nav class="step-nav">';
-    if (idx > 0) {
-      var prev = mod.steps[idx - 1];
-      out += '<a class="step-link prev" href="#/' + mod.id + '/' + prev.slug + '">← ' + prev.title + '</a>';
-    } else {
-      out += '<span></span>';
-    }
-    if (idx < mod.steps.length - 1) {
-      var next = mod.steps[idx + 1];
-      out += '<a class="step-link next" href="#/' + mod.id + '/' + next.slug + '">' + next.title + ' →</a>';
-    } else {
-      out += '<span></span>';
-    }
+    var prev = mod.steps[idx - 1], next = mod.steps[idx + 1];
+    if (!prev && !next) return '';
+    var out = '<nav class="step-nav" aria-label="上一节 / 下一节">';
+    out += prev
+      ? '<a class="step-link prev" href="#/' + mod.id + '/' + prev.slug + '"><small>← 上一节</small><span>' + esc(prev.title) + '</span></a>'
+      : '<span></span>';
+    out += next
+      ? '<a class="step-link next" href="#/' + mod.id + '/' + next.slug + '"><small>下一节 →</small><span>' + esc(next.title) + '</span></a>'
+      : '<span></span>';
     return out + '</nav>';
   }
 
-  function toc(mod, current) {
-    var items = mod.steps.map(function (s, i) {
-      var cls = s.slug === current ? 'step-item on' : 'step-item';
-      return '<a class="' + cls + '" href="#/' + mod.id + '/' + s.slug + '">' +
-        '<span class="step-num">' + (i + 1) + '</span>' +
-        '<span class="step-name">' + s.title + '</span>' +
-      '</a>';
-    }).join('');
-    return '<div class="step-toc">' + items + '</div>';
+  function readStats(el) {
+    var text = el.textContent || '';
+    var cjk = (text.match(/[一-鿿]/g) || []).length;
+    var words = (text.replace(/[一-鿿]/g, ' ').match(/[A-Za-z0-9_]+/g) || []).length;
+    var total = cjk + words;
+    if (total < 300) return '';
+    var min = Math.max(1, Math.round(cjk / 450 + words / 220));
+    return '<div class="art-meta"><span>约 ' + min + ' 分钟</span><span>' + total.toLocaleString('en-US') + ' 字</span></div>';
+  }
+
+  function artHead(o) {
+    return '<header class="art-head">' +
+      '<div class="art-top"><a class="crumb" href="' + o.back + '">← ' + esc(o.backLabel) + '</a>' +
+        (o.kicker ? '<span class="kicker">' + o.kicker + '</span>' : '') + '</div>' +
+      '<h1>' + o.title + '</h1>' +
+      (o.lede ? '<p class="lede">' + esc(o.lede) + '</p>' : '') +
+      (o.meta || '') +
+    '</header>';
+  }
+
+  // ---------- 渲染后的增强 ----------
+  function setContent(html, kind) {
+    document.body.classList.remove('is-home', 'is-module', 'is-post');
+    document.body.classList.add('is-' + kind);
+    content.innerHTML = html;
+
+    content.querySelectorAll('.prose pre').forEach(function (pre) {
+      var code = pre.querySelector('code');
+      var lang = '';
+      if (code) {
+        lang = (code.className.match(/language-([\w+#-]+)/) || [])[1] || '';
+        try { hljs.highlightElement(code); } catch (e) {}
+      }
+      if (lang === 'golang') lang = 'go';
+      var fig = document.createElement('figure');
+      fig.className = 'code';
+      fig.innerHTML = '<figcaption><span>' + esc(lang || 'text') + '</span>' +
+        '<button type="button" class="copy">复制</button></figcaption>';
+      pre.parentNode.insertBefore(fig, pre);
+      fig.appendChild(pre);
+    });
+
+    content.querySelectorAll('.prose table').forEach(function (t) {
+      var w = document.createElement('div');
+      w.className = 'tbl';
+      t.parentNode.insertBefore(w, t);
+      w.appendChild(t);
+    });
+
+    content.querySelectorAll('.prose a[href]').forEach(function (a) {
+      var href = a.getAttribute('href');
+      if (/^https?:\/\//i.test(href) && a.host !== location.host) {
+        a.target = '_blank'; a.rel = 'noopener noreferrer'; a.classList.add('ext');
+      }
+    });
+
+    var base = '#/' + (currentPath || '');
+    content.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(function (h) {
+      var a = document.createElement('a');
+      a.className = 'h-anchor'; a.href = base + '#' + h.id;
+      a.setAttribute('aria-label', '本节链接'); a.textContent = '#';
+      h.appendChild(a);
+    });
+
+    var blocks = content.querySelectorAll('.hero-top, .note, .sec-head, .idx-row, .art-head > *, .prose, .step-nav');
+    blocks.forEach(function (el, i) {
+      el.classList.add('rise');
+      el.style.animationDelay = Math.min(i * 55, 660) + 'ms';
+    });
+
+    hasProse = !!content.querySelector('.prose');
   }
 
   function outlineFromContent() {
-    return Array.prototype.map.call(content.querySelectorAll('h2, h3'), function (h) {
-      if (h.classList.contains('mod-head')) return null;
-      return { depth: h.tagName === 'H2' ? 2 : 3, id: h.id, text: h.textContent };
-    }).filter(Boolean);
+    spyHeads = Array.prototype.slice.call(content.querySelectorAll('.prose h2[id], .prose h3[id]'));
+    spyCur = null;
+    return spyHeads.map(function (h) {
+      var text = h.firstChild && h.childNodes.length ? h.textContent.replace(/#$/, '') : h.textContent;
+      return { depth: h.tagName === 'H2' ? 2 : 3, id: h.id, text: text };
+    });
   }
 
-  function renderSidebar(data, modId, slug, outline) {
-    var out = '';
-    var top = data.modules.filter(function (m) { return !m.hidden && m.id.indexOf('/') < 0; });
-    out += '<div class="side-group"><div class="side-label">版块</div>';
+  function outlineHtml(outline, base) {
+    return '<div class="side-label">本页大纲</div>' + outline.map(function (h) {
+      return '<a class="side-outline d' + h.depth + '" data-h="' + h.id + '" href="' + base + '#' + h.id + '">' + esc(h.text) + '</a>';
+    }).join('');
+  }
+
+  function renderChrome(data, modId, slug, outline) {
+    var top = topModules(data);
+    var isOn = function (m) { return modId === m.id || (modId && modId.indexOf(m.id + '/') === 0); };
+    var navHtml = top.map(function (m) {
+      return '<a' + (isOn(m) ? ' class="on"' : '') + ' href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
+    }).join('');
+    $('nav').innerHTML = navHtml;
+    $('foot-nav').innerHTML = top.map(function (m) {
+      return '<a href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
+    }).join('');
+
+    var out = '<div class="side-group"><div class="side-label">版块</div>';
     top.forEach(function (m) {
-      var on = modId === m.id || (modId && modId.indexOf(m.id + '/') === 0);
-      out += '<a class="side-item' + (on ? ' on' : '') + '" href="#/' + m.id + '">' + m.name + '</a>';
+      out += '<a class="side-item' + (isOn(m) ? ' on' : '') + '" href="#/' + m.id + '">' + esc(m.name) + '</a>';
     });
     out += '</div>';
-    var mod = null;
-    for (var i = 0; i < data.modules.length; i++) {
-      if (data.modules[i].id === modId) { mod = data.modules[i]; break; }
-    }
+
+    var mod = modId ? findMod(data, modId) : null;
     if (mod && mod.steps && mod.steps.length) {
-      out += '<div class="side-group"><div class="side-label">' + mod.name + '</div>';
+      out += '<div class="side-group"><div class="side-label">' + esc(mod.name.split(' · ')[0]) + '</div>';
       mod.steps.forEach(function (s, i) {
-        var on = s.slug === slug;
-        out += '<a class="side-step' + (on ? ' on' : '') + '" href="#/' + mod.id + '/' + s.slug + '">' +
-          '<span class="side-num">' + (i + 1) + '</span>' + s.title + '</a>';
-      });
-      out += '</div>';
-    }
-    if (modId && outline && outline.length) {
-      var base = '#/' + modId + (slug ? '/' + slug : '');
-      out += '<div class="side-group"><div class="side-label">大纲</div>';
-      outline.forEach(function (h) {
-        out += '<a class="side-outline d' + h.depth + '" href="' + base + '#' + h.id + '">' + h.text + '</a>';
+        out += '<a class="side-step' + (s.slug === slug ? ' on' : '') + '" href="#/' + mod.id + '/' + s.slug + '">' +
+          '<span class="side-num">' + pad(i + 1) + '</span><span>' + esc(s.title) + '</span></a>';
       });
       out += '</div>';
     }
     if (mod) {
-      var children = data.modules.filter(function (c) { return c.id.indexOf(mod.id + '/') === 0; });
+      var children = childrenOf(data, mod);
       if (children.length) {
         out += '<div class="side-group"><div class="side-label">专题</div>';
         children.forEach(function (c) {
-          out += '<a class="side-item" href="#/' + c.id + '">' + c.name + '</a>';
+          out += '<a class="side-item" href="#/' + c.id + '">' + esc(c.name) + '</a>';
         });
         out += '</div>';
       }
     }
-    document.getElementById('side').innerHTML = out;
+    var ol = '';
+    if (modId && outline && outline.length) {
+      ol = outlineHtml(outline, '#/' + modId + (slug ? '/' + slug : ''));
+      out += '<div class="side-group g-outline">' + ol + '</div>';
+    }
+    side.innerHTML = out;
+    tocEl.innerHTML = ol;
+  }
+
+  // ---------- 路由 ----------
+  function scrollToAnchor(anchor, smooth) {
+    if (!anchor) { window.scrollTo(0, 0); return; }
+    var el = document.getElementById(anchor);
+    if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   }
 
   function render() {
@@ -198,6 +353,10 @@
     }
     var path = raw.replace(/\/+$/, '');
     var parts = path.split('/');
+    closeDrawer();
+
+    // 同一页内的锚点跳转：不重新拉取、不重绘
+    if (path === currentPath) { scrollToAnchor(anchor, true); return; }
 
     getManifest().then(function (data) {
       var modId = null, slug = null;
@@ -205,69 +364,168 @@
         modId = parts[0];
       } else if (parts.length === 2) {
         var nested = parts[0] + '/' + parts[1];
-        var found = null;
-        for (var i = 0; i < data.modules.length; i++) {
-          if (data.modules[i].id === nested) { found = data.modules[i]; break; }
-        }
-        if (found) { modId = nested; }
+        if (findMod(data, nested)) { modId = nested; }
         else { modId = parts[0]; slug = parts[1]; }
       } else {
         modId = parts[0] + '/' + parts[1];
         slug = parts[2];
       }
 
-      renderSidebar(data, modId, slug);
+      // 首页
       if (!modId) {
         return fetchText('posts/home.md').then(function (md) {
-          setContent(renderMd(md) + '<h2 class="mod-head">版块</h2>' + moduleCards(data.modules));
-          document.title = 'Field Notes on AI';
+          var doc = parse(md);
+          var top = topModules(data);
+          var notes = top.reduce(function (n, m) { return n + (m.steps || []).length; }, 0);
+          currentPath = path;
+          renderChrome(data, null, null);
+          setContent(
+            '<section class="hero">' +
+              '<div class="hero-top"><span>Field Notes</span><span>' + top.length + ' 个版块 · ' + notes + ' 篇笔记</span></div>' +
+              '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
+              '<div class="seal" aria-hidden="true">札記</div>' +
+            '</section>' +
+            (doc.hasBody ? '<section class="note">' + doc.el.innerHTML + '</section>' : '') +
+            secHead('版块', 'Sections') + modRows(top, true, '准备中'),
+            'home');
+          spyHeads = [];
+          document.title = SITE;
         });
       }
-      var mod = null;
-      for (var i = 0; i < data.modules.length; i++) {
-        if (data.modules[i].id === modId) { mod = data.modules[i]; break; }
-      }
+
+      var mod = findMod(data, modId);
       if (!mod) throw new Error('no module');
+
+      // 版块页
       if (!slug) {
         return fetchText('posts/' + mod.id + '/index.md').then(function (md) {
-          var children = data.modules.filter(function (c) {
-            return c.id.indexOf(mod.id + '/') === 0;
-          });
-          var childHtml = '';
-          if (children.length) {
-            childHtml = '<h2 class="mod-head">专题</h2>' + moduleCards(children, true);
-          }
-          var stepsHtml = mod.steps && mod.steps.length ? toc(mod, null) : '';
-          setContent('<p class="crumb"><a href="#/">← Field Notes on AI</a></p>' + renderMd(md) + stepsHtml + childHtml);
-          document.title = mod.name + ' · Field Notes on AI';
-          renderSidebar(data, modId, null, outlineFromContent());
+          var doc = parse(md);
+          var children = childrenOf(data, mod);
+          var steps = mod.steps || [];
+          var parentId = mod.id.indexOf('/') > 0 ? mod.id.slice(0, mod.id.lastIndexOf('/')) : null;
+          var parent = parentId ? findMod(data, parentId) : null;
+          currentPath = path;
+          setContent(
+            artHead({
+              back: parent ? '#/' + parent.id : '#/',
+              backLabel: parent ? parent.name : SITE,
+              kicker: steps.length ? '共 ' + steps.length + ' 节' : (children.length ? children.length + ' 个专题' : ''),
+              title: doc.title ? doc.title.html : esc(mod.name),
+              lede: doc.hasBody ? '' : mod.desc,
+              meta: readStats(doc.el)
+            }) +
+            (doc.hasBody ? '<div class="prose">' + doc.el.innerHTML + '</div>' : '') +
+            (steps.length ? secHead('目录', 'Contents') + stepRows(mod) : '') +
+            (children.length ? secHead('专题', 'Topics') + modRows(children, false, '专题') : ''),
+            'module');
+          document.title = mod.name + ' · ' + SITE;
+          renderChrome(data, modId, null, outlineFromContent());
         });
       }
+
+      // 文章页
       var idx = -1;
       for (var i = 0; i < mod.steps.length; i++) {
         if (mod.steps[i].slug === slug) { idx = i; break; }
       }
       if (idx < 0) throw new Error('no step');
+      var step = mod.steps[idx];
       return fetchText('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
-        var head = '<p class="crumb"><a href="#/' + mod.id + '">← ' + mod.name + '</a></p>' +
-          '<p class="step-kicker">第 ' + (idx + 1) + ' 节 · 共 ' + mod.steps.length + ' 节</p>';
-        setContent(head + renderMd(md) + stepNav(mod, idx));
-        document.title = mod.steps[idx].title + ' · Field Notes on AI';
-        renderSidebar(data, modId, slug, outlineFromContent());
+        var doc = parse(md);
+        currentPath = path;
+        setContent(
+          artHead({
+            back: '#/' + mod.id,
+            backLabel: mod.name,
+            kicker: 'No. ' + pad(idx + 1) + ' / ' + pad(mod.steps.length),
+            title: doc.title ? doc.title.html : esc(step.title),
+            lede: step.blurb,
+            meta: readStats(doc.el)
+          }) +
+          '<div class="prose">' + doc.el.innerHTML + '</div>' +
+          stepNav(mod, idx),
+          'post');
+        document.title = step.title + ' · ' + SITE;
+        renderChrome(data, modId, slug, outlineFromContent());
       });
-    }).catch(function () {
-      setContent('<p>没有这个页面。<a href="#/">回到首页</a></p>');
+    }).catch(function (err) {
+      if (window.console) console.error(err);
+      currentPath = null;
+      spyHeads = [];
+      if (manifest) renderChrome(manifest, null, null);
+      setContent('<div class="missing"><b>404</b><p>没有这个页面。<a href="#/">回到首页</a></p></div>', 'module');
     }).finally(function () {
-      if (anchor) {
-        setTimeout(function () {
-          var el = document.getElementById(anchor) || document.querySelector('[id="' + anchor + '"]');
-          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 60);
-      } else {
-        window.scrollTo(0, 0);
-      }
+      if (anchor) setTimeout(function () { scrollToAnchor(anchor, true); }, 80);
+      else window.scrollTo(0, 0);
+      onScroll();
     });
   }
+
+  // ---------- 交互 ----------
+  function closeDrawer() {
+    document.body.classList.remove('drawer-open');
+    $('menu').setAttribute('aria-expanded', 'false');
+  }
+  $('menu').addEventListener('click', function () {
+    var open = document.body.classList.toggle('drawer-open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  $('scrim').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeDrawer(); });
+
+  function applyThemeColor() {
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', root.getAttribute('data-theme') === 'dark' ? '#11100e' : '#f3efe6');
+  }
+  applyThemeColor();
+  $('theme').addEventListener('click', function () {
+    var t = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', t);
+    try { localStorage.setItem('theme', t); } catch (e) {}
+    applyThemeColor();
+  });
+
+  $('to-top').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+  content.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('.copy') : null;
+    if (!btn) return;
+    var pre = btn.closest('.code').querySelector('pre');
+    var done = function () {
+      btn.textContent = '已复制'; btn.classList.add('ok');
+      setTimeout(function () { btn.textContent = '复制'; btn.classList.remove('ok'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pre.textContent).then(done, function () {});
+    }
+  });
+
+  var ticking = false;
+  function onScroll() {
+    ticking = false;
+    var y = window.scrollY || 0;
+    head.classList.toggle('scrolled', y > 8);
+    var max = root.scrollHeight - window.innerHeight;
+    readBar.style.transform = 'scaleX(' + (hasProse && max > 0 ? Math.min(1, y / max) : 0) + ')';
+    if (spyHeads.length) {
+      var cur = null;
+      for (var i = 0; i < spyHeads.length; i++) {
+        if (spyHeads[i].getBoundingClientRect().top <= 130) cur = spyHeads[i].id; else break;
+      }
+      if (cur !== spyCur) {
+        spyCur = cur;
+        document.querySelectorAll('[data-h]').forEach(function (a) {
+          a.classList.toggle('on', a.getAttribute('data-h') === cur);
+        });
+      }
+    }
+  }
+  window.addEventListener('scroll', function () {
+    if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+  }, { passive: true });
+  window.addEventListener('resize', onScroll);
 
   window.addEventListener('hashchange', render);
   render();

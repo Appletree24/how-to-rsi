@@ -16,7 +16,13 @@
       "id": "eval",
       "name": "评测",
       "desc": "分数涨了是为什么？分母、预算、评分器，一条条算清楚。",
-      "steps": []
+      "steps": [
+        {
+          "slug": "llm-evaluation",
+          "title": "LLM Evaluation",
+          "blurb": "从评测目标、指标和数据集，到评分器校准与持续迭代。"
+        }
+      ]
     },
     {
       "id": "harness",
