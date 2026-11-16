@@ -29,6 +29,11 @@
       <span class="brand-name">Field Notes <em>on</em> AI</span>
     </a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <label class="search" id="search">
+      <span class="search-ico" aria-hidden="true"></span>
+      <input id="q" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off" spellcheck="false">
+      <button type="button" id="q-clear" aria-label="Clear search" hidden>Clear</button>
+    </label>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle light / dark theme"><span class="ico-theme"></span></button>
     <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   </div>
@@ -65,6 +70,7 @@
   var root = document.documentElement;
   var content = $('content'), side = $('side'), tocEl = $('toc');
   var progress = $('progress'), readBar = $('read'), head = $('head');
+  var qInput = $('q'), searchEl = $('search');
   var manifest = null;
   var currentPath = null;
   var spyHeads = [], spyCur = null, hasProse = false;
@@ -264,6 +270,79 @@
     }).join('') + '</div></div>';
   }
 
+  // ---------- edition layout (home) ----------
+  // hero index: one numbered row per section, jumping to its block below
+  function edIndex(mods) {
+    return '<nav class="ed-index" id="index" aria-label="In this edition">' +
+      '<div class="ed-index-label"><span>In this edition</span><span>' + pad(mods.length) + '</span></div>' +
+      mods.map(function (m, i) {
+        return '<a href="#/#sec-' + m.id + '"><span class="n">' + pad(i + 1) + '</span>' +
+          '<span class="t">' + esc(m.name) + '</span><span class="a">↓</span></a>';
+      }).join('') + '</nav>';
+  }
+
+  function edItems(data, m) {
+    if (m.steps && m.steps.length) {
+      return m.steps.map(function (s) {
+        return { href: '#/' + m.id + '/' + s.slug, title: s.title, blurb: s.blurb, go: 'Read note' };
+      });
+    }
+    return childrenOf(data, m).map(function (c) {
+      return { href: '#/' + c.id, title: c.name, blurb: c.desc, go: 'Open topic' };
+    });
+  }
+
+  // one block per section: sticky heading on the left, every note as a card on the right
+  function edSection(data, m, i, total) {
+    var items = edItems(data, m);
+    return '<section class="ed" id="sec-' + m.id + '">' +
+      '<header class="ed-head">' +
+        '<div class="ed-num"><b>' + pad(i + 1) + '</b> / ' + pad(total) + '</div>' +
+        '<h2><a href="#/' + m.id + '">' + esc(m.name) + '</a></h2>' +
+        '<p>' + esc(m.desc) + '</p>' +
+        '<a class="col-more" href="#/' + m.id + '">' + plural(items.length, 'note') + ' · Open section →</a>' +
+      '</header>' +
+      '<div class="ed-items">' + items.map(function (it, j) {
+        var hay = (m.name + ' ' + it.title + ' ' + (it.blurb || '')).toLowerCase();
+        return '<a class="ed-item" href="' + it.href + '" data-q="' + esc(hay) + '">' +
+          '<span class="ed-item-n">' + pad(i + 1) + '.' + pad(j + 1) + '</span>' +
+          '<h3>' + esc(it.title) + '</h3>' +
+          (it.blurb ? '<p>' + esc(it.blurb) + '</p>' : '') +
+          '<span class="ed-item-go">' + it.go + ' <i>→</i></span>' +
+        '</a>';
+      }).join('') + '</div>' +
+      '<a class="ed-back" href="#/#index">↑ Back to navigation</a>' +
+    '</section>';
+  }
+
+  // live filter over the home page's note cards
+  function applyQuery() {
+    var q = qInput.value.trim();
+    searchEl.classList.toggle('has-q', !!q);
+    $('q-clear').hidden = !q;
+    if (!document.body.classList.contains('is-home')) return;
+    var terms = q ? q.toLowerCase().split(/\s+/) : [];
+    var shown = 0;
+    content.querySelectorAll('.ed').forEach(function (sec) {
+      var n = 0;
+      sec.querySelectorAll('.ed-item').forEach(function (it) {
+        var hay = it.getAttribute('data-q');
+        var ok = terms.every(function (t) { return hay.indexOf(t) >= 0; });
+        it.hidden = !ok;
+        if (ok) n++;
+      });
+      sec.hidden = terms.length > 0 && n === 0;
+      shown += n;
+    });
+    var st = $('ed-status');
+    if (st) {
+      st.hidden = !q;
+      st.textContent = !q ? '' : shown
+        ? plural(shown, 'note') + ' matching “' + q + '”'
+        : 'Nothing matches “' + q + '”.';
+    }
+  }
+
   function stepRows(mod) {
     return '<div class="idx">' + mod.steps.map(function (s, i) {
       return '<a class="idx-row" href="#/' + mod.id + '/' + s.slug + '">' +
@@ -354,13 +433,15 @@
       h.appendChild(a);
     });
 
-    var blocks = content.querySelectorAll('.hero-top, .note, .sec-head, .col, .idx-row, .art-head > *, .prose, .step-nav');
+    var blocks = content.querySelectorAll('.hero-top, .note, .stats, .ed-index, .ed-head, .ed-item, .sec-head, .col, .idx-row, .art-head > *, .prose, .step-nav');
     blocks.forEach(function (el, i) {
       el.classList.add('rise');
       el.style.animationDelay = Math.min(i * 55, 660) + 'ms';
     });
 
     hasProse = !!content.querySelector('.prose');
+    if (kind !== 'home') qInput.value = '';
+    applyQuery();
   }
 
   function outlineFromContent() {
@@ -470,10 +551,17 @@
             '<section class="hero">' +
               '<div class="hero-top"><span>' + plural(top.length, 'section') + '</span>' +
                 '<span><i></i>Field Notes</span><span>' + plural(notes, 'note') + '</span></div>' +
-              '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
+              '<div class="hero-grid"><div class="hero-main">' +
+                '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
+                (doc.hasBody ? '<div class="note">' + doc.el.innerHTML + '</div>' : '') +
+                '<dl class="stats">' +
+                  '<div><dt>' + pad(top.length) + '</dt><dd>' + (top.length === 1 ? 'section' : 'sections') + '</dd></div>' +
+                  '<div><dt>' + pad(notes) + '</dt><dd>' + (notes === 1 ? 'note' : 'notes') + '</dd></div>' +
+                '</dl>' +
+              '</div>' + edIndex(top) + '</div>' +
             '</section>' +
-            (doc.hasBody ? '<section class="note">' + doc.el.innerHTML + '</section>' : '') +
-            secHead('Sections', plural(top.length, 'section')) + modCols(top),
+            '<p class="ed-status" id="ed-status" role="status" hidden></p>' +
+            top.map(function (m, i) { return edSection(data, m, i, top.length); }).join(''),
             'home');
           spyHeads = [];
           document.title = SITE;
@@ -570,6 +658,31 @@
     root.setAttribute('data-theme', t);
     try { localStorage.setItem('theme', t); } catch (e) {}
     applyThemeColor();
+  });
+
+  // search: filters the home page; typing anywhere else jumps home first
+  qInput.addEventListener('input', function () {
+    applyQuery();
+    if (qInput.value.trim() && !document.body.classList.contains('is-home')) location.hash = '#/';
+  });
+  $('q-clear').addEventListener('click', function () {
+    qInput.value = ''; applyQuery(); qInput.focus();
+  });
+  qInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { qInput.value = ''; applyQuery(); qInput.blur(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target;
+    if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+    e.preventDefault(); qInput.focus();
+  });
+  // re-clicking an in-page link whose hash is already current fires no hashchange
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href^="#/#"]') : null;
+    if (a && a.getAttribute('href') === location.hash) {
+      e.preventDefault(); scrollToAnchor(location.hash.slice(3), true);
+    }
   });
 
   $('to-top').addEventListener('click', function () {
