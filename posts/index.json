@@ -40,6 +40,7 @@
       "id": "lc",
       "name": "算法笔记",
       "desc": "做题记录，按套路和坑整理。",
+      "overview": "overview.md",
       "hidden": true,
       "steps": []
     },
@@ -47,6 +48,7 @@
       "id": "lc/list",
       "name": "链表专项",
       "desc": "链表题的套路：dummy、快慢指针、反转、合并。",
+      "overview": "overview.md",
       "hidden": true,
       "steps": []
     },
@@ -54,6 +56,7 @@
       "id": "lc/prefix-sum",
       "name": "前缀和专项",
       "desc": "前缀和与差分：区间查询、子数组计数、二维扩展。",
+      "overview": "overview.md",
       "hidden": true,
       "steps": []
     },
@@ -61,6 +64,7 @@
       "id": "lc/hot100",
       "name": "Hot100 中等题 · 邪修焚决",
       "desc": "热题 100 全部 68 道中等题，17 类小白详解：思路推导、手推示例、Go 注释代码与易错点。",
+      "overview": "overview.md",
       "hidden": true,
       "steps": [
         {

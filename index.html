@@ -573,7 +573,8 @@
 
       // section page
       if (!slug) {
-        return fetchMd('posts/' + mod.id + '/index.md').then(function (md) {
+        var overview = mod.overview ? fetchMd('posts/' + mod.id + '/' + mod.overview) : Promise.resolve('');
+        return overview.then(function (md) {
           var doc = parse(md);
           var children = childrenOf(data, mod);
           var steps = mod.steps || [];
