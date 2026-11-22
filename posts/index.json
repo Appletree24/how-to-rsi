@@ -28,13 +28,8 @@
       "id": "harness",
       "name": "Harness · 开发手记",
       "desc": "写一个 coding harness 时，真正在做哪些决定。",
-      "steps": [
-        {
-          "slug": "tools-are-the-api",
-          "title": "工具面是 Harness 的 API",
-          "blurb": "模型能表达什么，取决于你给它什么动作。"
-        }
-      ]
+      "hidden": true,
+      "steps": []
     },
     {
       "id": "lc",
