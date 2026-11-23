@@ -29,7 +29,13 @@
       "name": "Harness · 开发手记",
       "desc": "写一个 coding harness 时，真正在做哪些决定。",
       "hidden": true,
-      "steps": []
+      "steps": [
+        {
+          "slug": "pi",
+          "title": "拆解 Pi：一个极简 Coding Harness 的工程取舍",
+          "blurb": "不内置子 Agent、Plan Mode 和向量记忆，Pi 把复杂度押在了哪？先从记忆系统拆起。"
+        }
+      ]
     },
     {
       "id": "lc",
