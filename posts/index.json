@@ -33,6 +33,11 @@
           "slug": "pi",
           "title": "拆解 Pi：一个极简 Coding Harness 的工程取舍",
           "blurb": "不内置子 Agent、Plan Mode 和向量记忆，Pi 把复杂度押在了哪？先从记忆系统拆起。"
+        },
+        {
+          "slug": "pi-interview",
+          "title": "阶跃星辰（StepFun）Agent 面经 × Pi 源码对照拆解",
+          "blurb": "围绕阶跃星辰高频 Agent/Harness 面试真题，用 Pi 源码拆解沙箱边界、Agent Loop、长上下文依赖、受限采样与评测飞轮。"
         }
       ]
     },
