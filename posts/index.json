@@ -28,7 +28,6 @@
       "id": "harness",
       "name": "Harness · 开发手记",
       "desc": "写一个 coding harness 时，真正在做哪些决定。",
-      "hidden": true,
       "steps": [
         {
           "slug": "pi",
