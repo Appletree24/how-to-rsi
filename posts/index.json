@@ -36,8 +36,8 @@
         },
         {
           "slug": "pi-interview",
-          "title": "阶跃星辰（StepFun）Agent 面经 × Pi 源码对照拆解",
-          "blurb": "围绕阶跃星辰高频 Agent/Harness 面试真题，用 Pi 源码拆解沙箱边界、Agent Loop、长上下文依赖、受限采样与评测飞轮。"
+          "title": "阶跃星辰（StepFun）Agent 开发岗面试准备",
+          "blurb": "用采购助手练习工作流设计、工具调用、超时后的幂等处理和上下文管理，对照 Pi 源码准备工程追问。"
         }
       ]
     },

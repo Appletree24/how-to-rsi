@@ -1,0 +1,16 @@
+{
+  "disableClaude": true,
+  "collaborationGraphs": {
+    "graph-3f9cd765-8463-4ee6-84ae-2ed7d91d7244": {
+      "name": "Coding",
+      "plans": [
+        {
+          "target": "gemini-pro"
+        }
+      ],
+      "execution": {
+        "target": "codex"
+      }
+    }
+  }
+}
