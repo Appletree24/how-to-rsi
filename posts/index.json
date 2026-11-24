@@ -36,8 +36,13 @@
         },
         {
           "slug": "pi-interview",
-          "title": "阶跃星辰（StepFun）Agent 开发岗面试准备",
-          "blurb": "用采购助手练习工作流设计、工具调用、超时后的幂等处理和上下文管理，对照 Pi 源码准备工程追问。"
+          "title": "阶跃星辰（StepFun）端侧 Agent 开发岗社招面试准备",
+          "blurb": "从手机跨应用办事到座舱语音打断，按 8 个模块练习 32 道社招题，覆盖端云路由、任务恢复和真机灰度。"
+        },
+        {
+          "slug": "stepfun-agent-interview",
+          "title": "阶跃星辰（StepFun）Agent 开发工程师正式岗面试准备",
+          "blurb": "7 道阶跃候选人回忆题，40 道正式岗场景模拟题与逐题追问，覆盖 Pi、RAG、工具调用、评测和 Go 编码。"
         }
       ]
     },
