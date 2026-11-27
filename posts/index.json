@@ -16,11 +16,100 @@
       "id": "eval",
       "name": "评测",
       "desc": "分数涨了是为什么？分母、预算、评分器，一条条算清楚。",
+      "overview": "overview.md",
       "steps": [
         {
           "slug": "llm-evaluation",
           "title": "LLM Evaluation",
           "blurb": "从评测目标、指标和数据集，到评分器校准与持续迭代。"
+        },
+        {
+          "slug": "agent-eval-paradigm",
+          "title": "从 LLM 到 Agent：评测范式、能力标准与决策体系",
+          "blurb": "三大范式转移、决策优先三层指标路由、业务决策点反推与全维量化阈值手册。"
+        },
+        {
+          "slug": "datasets-and-sandboxes",
+          "title": "评测集、任务触发器与仿真环境工程",
+          "blurb": "EDD 与双轨题库、行为触发器、Golden Set 6 步覆盖设计、shadcn/ui 基准解剖与高保真沙箱。"
+        },
+        {
+          "slug": "rubrics-judges-and-meta-eval",
+          "title": "评分细则、裁判设计与元评测校准",
+          "blurb": "三段式 Rubric 与 7 类分歧归因、5 级判分锚点与数据溯源、三值 Judge Prompt 及五轮元评测校准。"
+        },
+        {
+          "slug": "reliability-efficiency-and-flywheel",
+          "title": "评测可信度、统计效率与归因飞轮",
+          "blurb": "temperature=0 非确定性根因、ICC 与重复次数、MultiPPI/EarlyEval 降本、4×12 归因矩阵与 5 道防线。"
+        },
+        {
+          "slug": "eval-platform-and-agent-judges",
+          "title": "评测基础设施：企业级平台架构与 Agent-as-a-Judge 实战",
+          "blurb": "四层评测平台与 40+ 算子、6 模块动态抢占调度、Report Agent 与跨平台集成、TANO 自治裁判与 5 阶段合成数据闭环。"
+        },
+        {
+          "slug": "domain-coding-app-workflow",
+          "title": "垂类实战（上）：代码、应用生成与工作流 Agent 评测",
+          "blurb": "多端 Coding Agent 数据治理三板斧、Web2Code 与 AaaV 动态验收、数仓 SQL AST 判分流水线、多维表三维分层仿真。"
+        },
+        {
+          "slug": "domain-cs-search-multimodal",
+          "title": "垂类实战（下）：客服、电商搜索与多模态创作 Agent 评测",
+          "blurb": "多轮客服意图链仿真与 11 维裁判、电商四场景矩阵、全模态视频几何拟合及 Agent-RL（GRPO）自适应评估。"
+        },
+        {
+          "slug": "industry-landscape-and-benchmarks",
+          "title": "业界评测体系对照与前沿 Benchmark 图谱",
+          "blurb": "OpenAI/百度/美团/京东/Anthropic 六维工程横评、30+ 权威基准六大板块图谱与商业 Agent 深度搜索实测剖析。"
+        },
+        {
+          "slug": "eval-atoms-and-release-sop",
+          "title": "AIGC 评测原子设计模式、轨迹归因与准出 SOP",
+          "blurb": "13 类非 PE 评测原子与查重流水线、CodingAgent 轨迹 Schema、统计显著性与 G1/G2/G3 红线准出 SOP。"
+        },
+        {
+          "slug": "aigc-image-eval-standards",
+          "title": "图像生成与编辑工业评测标准手册",
+          "blurb": "V2.2 六大维度 MOS 锚点、i2i 4.5 分封顶与跟拍 13 维演变、9 大行业规范及 8-Case 生图控变量实证。"
+        },
+        {
+          "slug": "aigc-video-eval-standards",
+          "title": "视频生成与成片创作工业评测标准手册",
+          "blurb": "V2.0 四模态八维解耦、保持三阶影响与 V2V 矩阵、成片 0–1 五档及音画/物理细则、100% 规则脚本质检。"
+        },
+        {
+          "slug": "aigc-auto-eval-models",
+          "title": "多模态自动评测模型：EvalMuse、结构畸变检测与 RM 防刷分",
+          "blurb": "EvalMuse-40K 与 1B FGA-BLIP2、RAHF 复现与 V1→V3 演进、NTIRE Top-3 架构权衡及 RM 藏手防刷分实战。"
+        }
+      ]
+    },
+    {
+      "id": "aigc",
+      "name": "AIGC · 视觉生成与工程落地",
+      "desc": "从图生视频协同、原生 RGBA 资产，到意图驱动营销引擎与场景化生产闭环。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "video-production-pipelines",
+          "title": "图生视频协同与短剧/广告全链路视频生产工程",
+          "blurb": "生图锚定生视频 10 大修复模式、5 步 HITL 短剧管线、DiT 擦字幕、高光智剪、本地化与 ROI 裁剪降本。"
+        },
+        {
+          "slug": "native-rgba-and-aigc-engineering",
+          "title": "原生 RGBA 透明通道生成与新一代视频模型工程师范式",
+          "blurb": "Direct RGBA I2V 与可见度稀疏路由、Qwen-Image-Layered 与 RGBA VAE、分段上下文管理与工程师能力边界。"
+        },
+        {
+          "slug": "marketing-aigc-strategy-engine",
+          "title": "意图驱动的泛营销 AIGC 智能表达策略引擎",
+          "blurb": "离线生成+在线确定性 Serving、端智能优先级、6.33× 聚类压缩与 TPM 算账、6 层闸门与 5 级优胜劣汰闭环。"
+        },
+        {
+          "slug": "aigc-vertical-apps-and-rd-panorama",
+          "title": "场景化 AIGC 生产实战：激励视频拼接、直播数字分身与研发落地全景",
+          "blurb": "KOC/UGC 四段拼接与异化词校验、5s vs 30min 直播数字分身权衡、AI 研发 97% 渗透实证与 MCP 标准化。"
         }
       ]
     },
