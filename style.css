@@ -1,6 +1,14 @@
 /* Field Notes on AI — paper, ink, one vermilion accent.
    Editorial layout: centered nameplate, ruled columns, docs-style reading page. */
 
+@font-face {
+  font-family: "Anthropic Serif CJK";
+  src: url("vendor/anthropic-serif/anthropic-serif-cjk-subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --paper: #f3efe6;
   --paper-2: #eae5d8;
@@ -19,8 +27,8 @@
   --tk-fn: #2f4f8f;
   --tk-type: #1f6f6a;
 
-  /* Latin first, CJK falls through to the matching Source Han / Noto cut */
-  --serif: "Source Serif 4", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
+  /* The local subset covers the current articles. Other glyphs use the reading fallbacks. */
+  --serif: "Anthropic Serif CJK", "Source Serif 4", "Noto Serif SC", "Source Han Serif SC", "Songti SC", Georgia, serif;
   --display: "Instrument Serif", var(--serif);
   --sans: "Inter", -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
           "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
