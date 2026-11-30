@@ -57,6 +57,15 @@ flowchart TB
 2. **常驻集群（Interactive / Dev 模式）**：只拉起 Head 与 Worker Pod 而不立即执行脚本，通过 `ray job submit --address=...` 反复提交调试脚本，免去每次重复拉起容器和加载基础环境的等待时间。需注意多个作业共享常驻集群时极易互相挤占内存引发 `exit code -9`（OOM Kill）。
 3. **联邦集群（Federated Ray）**：面向跨集群/跨可用区大算力池的联邦作业编排，由联邦控制面将算子或子作业分发到多个独立物理集群执行。
 
+```mermaid
+flowchart TB
+  Head["Federated Head<br/>(联邦统一控制与调度入口)"]
+  Head --> PoolCPU["CPU 调度队列<br/>(Worker 1..3)"]
+  Head --> PoolGPU1["GPU 训练资源池 Group-1<br/>(Worker 4..6)"]
+  Head --> PoolGPU2["GPU 训练资源池 Group-2<br/>(Worker 7..10)"]
+  Head --> PoolElastic["弹性 / 推理资源池<br/>(Worker 11..12)"]
+```
+
 ---
 
 ## 二、Ray Core 五大原语与调度“潜规则”
@@ -120,6 +129,17 @@ ray start --num-cpus=16 --num-gpus=2 --resources='{"my_resource_nvlink": 100}'
 ```python
 # 代码侧精准绑定到具备该标签的 Worker Group
 actor = Worker.options(num_cpus=4, resources={"my_resource_nvlink": 1}).remote()
+```
+
+结合自定义资源标签与多 Worker Group（WG），单个 Head 可以精确将异构计算负载路由到不同规格的资源池：
+
+```mermaid
+flowchart TB
+  Head["HEAD 节点 (CPU: 16 / MEM: 32G)<br/>全局调度与自定义资源标签路由"]
+  Head --> WG1["WG1: CPU 轻量节点 (Worker 1..3)<br/>CPU: 4 / MEM: 8G / my_resource_1: 100"]
+  Head --> WG2["WG2: CPU 大内存节点 (Worker 1..3)<br/>CPU: 8 / MEM: 16G / my_resource_1: 200"]
+  Head --> WG3["WG3: GPU 异构节点 A (Worker 4..6)<br/>CPU: 4 / MEM: 8G / V100: 4卡 / my_resource_2: 100"]
+  Head --> WG4["WG4: GPU 异构节点 B (Worker 4..6)<br/>CPU: 4 / MEM: 8G / A100: 2卡"]
 ```
 
 ### 2.3 PlacementGroup 与 RuntimeEnv
@@ -201,21 +221,56 @@ handle: DeploymentHandle = serve.run(app)
 
 除了 Python 代码直接 `serve.run(app)`，生产环境更常用 `serve build` 导出类似 Kubernetes 风格的声明式 YAML（配置 `proxy_location: EveryNode`、`http_options`、`applications` 与各 Deployment 的 `num_replicas` / `ray_actor_options`），实现版本化发布与零停机升级。
 
-### 4.2 三层架构与 `ServeController` 控制环
+### 4.2 三层架构、`ServeController` 控制环与三条交互流
+
+Ray Serve 在多节点集群中呈现清晰的**控制流 / 状态流 / 数据流**三流分离架构，且每个计算节点上均会成对部署 HTTP/gRPC Proxy 与一组自带请求队列的 Replica：
 
 ```mermaid
 flowchart LR
-  Client["外部 HTTP / gRPC 客户端"] --> Proxy["每节点 HTTP / gRPC Proxy<br/>(Uvicorn Server + 服务发现注册)"]
-  Proxy -- "Round-Robin 路由" --> Rep1["Ingress Replica (Ray Actor)<br/>请求队列 + async 并发"]
-  Rep1 -- "DeploymentHandle" --> Rep2["Downstream Replica<br/>(支持 Tensor Parallel 多卡分片)"]
-  Ctrl["ServeController (全局唯一 Actor)<br/>1. 同步集群节点信息<br/>2. 协调 Deployment / App / Proxy 状态"] -. "下发路由与健康状态" .-> Proxy
-  Ctrl -. "Reconcile 扩缩容与重建" .-> Rep1
-  Ctrl -. "Reconcile 扩缩容与重建" .-> Rep2
+  subgraph DataPlane["数据流与状态流（每节点部署 Proxy + Replica）"]
+    direction LR
+    Client["外部 HTTP / gRPC 客户端"] -- "数据流: 请求流量" --> Proxy["Node-0..N: HTTP Proxy / gRPC Proxy<br/>(Uvicorn Server + 服务发现注册)"]
+    Proxy -- "数据流: 路由转发" --> Rep1["Ingress Replica (Ray Actor)<br/>内置 Request Queue + async 并发"]
+    Rep1 -- "DeploymentHandle" --> Rep2["Downstream Replica<br/>内置 Request Queue"]
+  end
+
+  subgraph ControlPlane["ServeController（全局唯一协调 Actor）"]
+    direction TB
+    SM["ProxyStateManager / ApplicationStateManager"]
+    DM["DeploymentStateManager / EndpointState / AutoScaler"]
+  end
+
+  Rep1 -- "状态流: 上报队列深度与健康状态" --> DM
+  Rep2 -- "状态流: 上报队列深度与健康状态" --> DM
+  ControlPlane -. "控制流: 下发最新路由表" .-> Proxy
+  ControlPlane -. "控制流: 扩缩容 (Scale Up/Down) 与重建 Replica" .-> Rep1
+  ControlPlane -. "控制流: 扩缩容与副本调谐" .-> Rep2
 ```
 
-- **Controller（全局唯一 Actor）**：持续执行类似 K8s Operator 的协调控制循环（`run_control_loop`），依次刷新节点缓存（`cluster_node_info_cache`），并协调 `DeploymentStateManager`、`ApplicationStateManager` 与 `ProxyStateManager` 使实际副本数与期望状态一致。
+- **Controller（全局唯一 Actor）**：持续执行类似 K8s Operator 的协调控制循环（`run_control_loop`），通过 `ProxyStateManager`、`ApplicationStateManager`、`DeploymentStateManager`、`EndpointState` 与 `AutoScaler` 监听 Replica 上报的负载状态、实时触发扩缩容并向所有 Proxy 下发最新路由表。
 - **HTTP/gRPC Proxy（每节点一个）**：基于 Uvicorn 的无状态转发层，向内部服务发现系统注册同一服务名，监听 Controller 的路由变更表并以 Round-Robin 将流量路由到各 Replica。
-- **Replica（计算实例）**：真正加载权重执行推理的进程。若 `__call__` 定义为 `async def`，单个 Replica 可非阻塞并发处理多条请求（配合 Dynamic Batching 显著提升吞吐）。
+- **Replica（计算实例）**：真正加载权重执行推理的进程，每个 Replica 内部维护独立的请求 `queue`。若 `__call__` 定义为 `async def`，单个 Replica 可非阻塞并发处理多条请求（配合 Dynamic Batching 显著提升吞吐）。
+
+### 4.3 典型应用模式：离线评测 / Driver 动态拉起 Ray Serve
+
+除了常驻在线服务，Ray Serve 也常在**离线批量评测**中以“按需拉起”的方式作为可扩缩推理后端使用，其控制与数据闭环如下：
+
+```mermaid
+sequenceDiagram
+  participant Driver as "评测 Driver"
+  participant Data as "评测数据集"
+  participant Ctrl as "Serve Controller"
+  participant Rep as "Inference Replicas (Actor Pool)"
+  participant Weights as "对象存储 / 模型权重"
+
+  Driver->>Data: "1. 读取评测样本分片"
+  Driver->>Ctrl: "2. 动态拉起 Ray Serve 实例 (serve.run)"
+  Ctrl->>Rep: "3. 创建并调度多个推理 Replica"
+  Rep->>Weights: "4. 各 Replica 独立拉取并加载模型权重"
+  Driver->>Rep: "5. 并发调用推理接口并收集结果"
+```
+
+该模式的工程优势在于：同一套 Ray Serve 代码既可作为离线评测服务运行（用完即毁），也可零改动部署为常驻 HTTP/gRPC 微服务或 RL 训练中的动态 Reward Judge。
 
 ---
 

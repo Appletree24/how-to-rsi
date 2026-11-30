@@ -28,19 +28,66 @@
 | **Weight Sync / Resharding** | Actor 参数更新后将新权重广播刷新到推理引擎 | `CheckpointEngineManager.update_weights` + vLLM/SGLang `update_weights`（`verl/checkpoint_engine/*`） |
 | **Async Dataflow** | Future 化远程调用依赖，支持流水线与异步并发执行 | Ray `ObjectRef` + `materialize_futures`（`single_controller/base/decorator.py`） |
 
+### 1.3 `veRL` 六层全局架构与多角色异步/共置范式
+
+把上述映射拼合在一起，即可得到 `veRL` 完整的**六层工程架构全景**——从 Hydra 配置入口到底层的 FSDP/Megatron 训练面、vLLM/SGLang 推理面以及跨引擎权重同步面各司其职：
+
+```mermaid
+flowchart TB
+  subgraph L1["1. 用户入口层"]
+    User["Hydra YAML (ppo_trainer.yaml) + 启动脚本"]
+  end
+
+  subgraph L2["2. Driver 编排层 (Single-Controller)"]
+    Driver["main_ppo -> TaskRunner -> RayPPOTrainer.fit()"]
+  end
+
+  subgraph L3["3. 控制面 (Ray) & 4. 数据与可观测性"]
+    direction LR
+    RayCtrl["ResourcePoolManager / RayWorkerGroup / Dispatch"]
+    DataObs["StatefulDataLoader -> RLHFDataset / DataProto -> RewardFn / Logger Metrics 聚合"]
+  end
+
+  subgraph L5["5. 训练与推理计算面 (Multi-Controller SPMD)"]
+    direction LR
+    TrainPlane["训练数据面: Actor/Critic Worker -> TrainingWorker -> EngineRegistry -> FSDP / VeOmni / Megatron"]
+    RolloutPlane["采样推理面: RolloutReplica -> vLLM / SGLang"]
+  end
+
+  subgraph L6["6. 权重同步面"]
+    Sync["CheckpointEngineManager -> CheckpointEngine -> CheckpointEngineWorker -> vLLM / SGLang"]
+  end
+
+  L1 --> L2 --> L3 --> L5
+  TrainPlane -- "更新权重" --> Sync
+  Sync -- "热刷新权重" --> RolloutPlane
+```
+
+在多角色协同与硬件拓扑上，Classic RLHF 涉及四类模型角色与两种硬件放置策略：
+- **四类核心角色状态矩阵**：`Actor`（`SFT 初始化 / 可训练`）、`Reference Policy`（`SFT 初始化 / 冻结`）、`Critic`（`RM 初始化 / 可训练`，GRPO 下省略）、`Reward Model`（`RM 初始化 / 冻结`或规则打分函数）。其中 `Rollout` 阶段由 `Prompt -> Response -> Concat -> Sentences` 生成完整序列，交由各角色分别前向产出 `old_log_prob`、`Values`、`Reference log prob` 与 `Score`，拼装进 `Batch Data` 后触发 Actor/Critic 参数更新。
+- **异步驱动与物理放置（`w/o colocate` vs `w/ colocate`）**：Driver 并非同步卡死在单次 RPC 上，而是通过异步 `Call API / Receive Future` 调度各角色的 `WorkerGroup`，后者再映射到底层 `Resource Pool`——既可将 Actor、Critic、Ref 各自独占独立 GPU 池并行计算（`w/o colocate`），也可将它们与 vLLM 共置于同一 GPU 池分时复用（`w/ colocate`）。
+
 ---
 
 ## 二、Hydra 配置装配与 Ray Single-Controller 编排模型
 
-veRL 的入口命令极其统一：`python3 -m verl.trainer.main_ppo`。其启动链路清晰划分为**配置装配（Hydra）**与**集群编排（Ray）**两层：
+veRL 的入口命令极其统一：`python3 -m verl.trainer.main_ppo`。其启动链路清晰划分为**Hydra 配置层 → Ray Driver → Ray 控制面 → Ray 计算面**四级穿透：
 
 ```mermaid
-flowchart LR
-  CLI["CLI 启动参数<br/>(python -m verl.trainer.main_ppo)"] --> Hydra["Hydra 配置装配<br/>展开 ppo_trainer.yaml defaults + 命令行 overrides"]
-  Hydra --> RayInit["run_ppo(config)<br/>ray.init(runtime_env) 并创建远程 TaskRunner Actor"]
-  RayInit --> RPM["ResourcePoolManager<br/>创建 PlacementGroups 并绑定 Role → Pool 映射"]
-  RPM --> WGs["RayWorkerGroup<br/>按 world_size 拉起各角色 Ray Actor 进程组"]
-  WGs --> Fit["RayPPOTrainer.fit()<br/>Single-Controller 主循环编排全过程"]
+flowchart TB
+  subgraph H["1. Hydra 配置层"]
+    H1["main_ppo -> defaults 配置合并 -> 生成 DictConfig"]
+  end
+  subgraph D["2. Ray Driver"]
+    D1["run_ppo(config) -> ray.init() + 创建远程 TaskRunner Actor"]
+  end
+  subgraph C["3. Ray 控制面"]
+    C1["TaskRunner.run(): 构建 role_worker_mapping 与 ResourcePoolManager -> RayPPOTrainer -> init_workers()"]
+  end
+  subgraph W["4. Ray 计算面"]
+    W1["PlacementGroups (原子资源预留) -> RayWorkerGroup -> Worker Actors (SPMD)"]
+  end
+  H --> D --> C --> W
 ```
 
 1. **Hydra（配置装配器）**：`ppo_trainer.yaml` 通过 `defaults` 组合 `rollout`、`hf_model`、`critic`、`reward` 与 `rollout_correction` 子配置，并接收命令行 Override（如 `algorithm.adv_estimator=grpo`）生成最终 `DictConfig`。
@@ -85,9 +132,49 @@ role_worker_mapping = {
 5. **Actor Mini-Batch 策略更新**：`_update_actor` 将一个 `train_batch` 按 `ppo_mini_batch_size` 切分，内部再按 `ppo_micro_batch_size_per_gpu` 做梯度累积；每轮依次计算新策略 `log_prob`、`compute_policy_loss`、Entropy 正则与 KL Penalty 后反向传播更新参数。
 6. **权重同步到 Rollout**：`self.checkpoint_manager.update_weights(self.global_steps)`，保证下一个 Step 的 Rollout 使用最新权重。
 
+将上述 6 步从 **Driver 编排 (`RayPPOTrainer`) → Worker 外壳 (`ActorRolloutRefWorker`) → 底层实现 (`vLLMRollout` / `DataParallelPPOActor` / `core_algos` / `reward`)** 逐层展开，可以得到精确到文件与函数粒度的三列调用链以及 Reward 路由分支：
+
+```mermaid
+flowchart TB
+  subgraph Init["0. 初始化阶段"]
+    I1["TaskRunner.run() -> role_worker_mapping -> init_model()"] --> I2["vLLMAsyncRollout.__init__() & DataParallelPPOActor.__init__()"]
+  end
+
+  subgraph Step1["1. 生成阶段 (Rollout)"]
+    R1["Driver: async_rollout_manager.generate_sequences()"] --> R2["Worker: self.rollout.generate_sequences()"] --> R3["Impl: vllm_rollout_spmd.py::vLLMRollout.generate_sequences() -> inference_engine.generate()"]
+  end
+
+  subgraph Step2["2. Old / Ref LogProb 重算"]
+    L1["Driver: actor_rollout_wg.compute_log_prob()"] --> L2["Worker: self.actor.compute_log_prob()"] --> L3["Impl: dp_actor.py::DataParallelPPOActor._forward_micro_batch() (产出 old_log_prob + entropy loss)"]
+    RF1["Driver: ref_policy_wg.compute_ref_log_prob()"] --> RF2["Worker: self.ref_policy.compute_log_prob()"] --> RF3["Impl: dp_actor.py::_forward_micro_batch() (按 ref.log_prob_micro_batch_size_per_gpu 分块)"]
+  end
+
+  subgraph Step3["3. 奖励计算与路由 (reward.py::compute_reward)"]
+    RW0{"config.reward_model.enable?"}
+    RW0 -- "True (神经 RM)" --> RWM["rm_wg.compute_rm_score()"]
+    RW0 -- "False (规则/自定义)" --> RWN["NativeRewardManager.__call__()"]
+    RWN --> RWC{"custom_reward_function 存在?"}
+    RWC -- "True" --> RWCustom["用户自定义 my_reward_fn()"]
+    RWC -- "False" --> RWDef["utils/reward_score/__init__.py::default_compute_score() (如 gsm8k.py)"]
+    RWM --> RWT["token_level_scores -> 可选 use_kl_in_reward -> token_level_rewards"]
+    RWCustom --> RWT
+    RWDef --> RWT
+  end
+
+  subgraph Step4["4. 优势计算 & 5. 策略更新 & 6. 权重同步"]
+    A1["Driver: compute_advantage()"] --> A2["Impl: core_algos.py::compute_grpo_outcome_advantage() -> advantages"]
+    A2 --> U1["Driver: actor_rollout_wg.update_actor() -> self.actor.update_policy()"]
+    U1 --> U2["Impl: dp_actor.py::update_policy() -> compute_policy_loss() + 可选 kl_penalty() -> backward + step"]
+    U2 --> S1["checkpoint_manager.update_weights() + 周期性 FSDP Checkpoint 保存"]
+  end
+
+  Init --> Step1 --> Step2 --> Step3 --> Step4
+```
+
 ### 3.3 核心算法与数据协议源码精读
 
 #### 数据与工具契约（`RLHFDataset`）
+- 数据集加载入口 `trainer/main_ppo.py::create_rl_dataset()` 会先检查 `data.custom_cls` 是否配置：若命中则实例化用户自定义 `MyDataset()`，否则默认走内置 `RLHFDataset()`。
 - 训练数据统一使用 `.parquet` 格式（支持 `prompt`、`reward_model.ground_truth`、`extra_info` 以及 VLM 场景下的 `images` 字段，通过 `data.image_key=images` 指定）；
 - `RLHFDataset.__getitem__` 调用 `apply_chat_template(..., add_generation_prompt=True)` 后，默认执行 **Left Padding**（适配自回归续写），并在开启 `use_remove_padding=True` 时配合 Sequence Packing 消除冗余计算；
 - Agentic/工具调用场景通过 `tool_config_path` 在初始化时批量解析 `tool_schemas` 注入上下文。
@@ -149,9 +236,40 @@ if kl_penalty in ("low_var_kl", "k3"):
 - **`COLOCATED`（同节点共置）**：部署在相同的 PlacementGroup 物理节点内但独立进程隔离；
 - **`STANDALONE`（独立资源池分离）**：Rollout 与 Trainer 各自独占独立 GPU 节点池，适合全异步 In-Flight RL 训练，彻底消除同步等待。
 
-### 5.2 `CheckpointEngineManager.update_weights` 同步协议
+在具体实例化上，Driver 创建 `RolloutReplica` 时会并发驱动**资源分配、引擎派生与服务发现**三条初始化支路：
 
-每轮 Actor 参数更新完毕后，必须把最新权重安全、无竞态地刷入所有推理副本。`verl/checkpoint_engine/base.py` 固化了一套标准四步同步协议：
+```mermaid
+flowchart LR
+  Driver["Driver"] -- "create" --> RR["RolloutReplica"]
+  RR -- "allocate" --> RP["ResourcePool -> PlacementGroups"]
+  RR -- "spawn" --> WG["RayWorkerGroup -> CheckpointEngineWorker"]
+  RR -- "launch" --> Svc["Rollout 推理服务 (vLLM / SGLang)"]
+  Svc -- "回传 server address" --> Driver
+```
+
+### 5.2 `CheckpointEngineManager.update_weights` 三域同步拓扑
+
+每轮 Actor 参数更新完毕后，必须把最新权重安全、无竞态地刷入所有推理副本。从集群架构视角看，权重同步跨越**训练侧、协调器、采样侧**三个控制域——由 `CheckpointEngineManager` 与 `TopologyBuilder` 为双方构建匹配的 `PlacementGroup` 与通信拓扑，再并发执行 Sender 与 Receiver 更新 `ServerAdapter`：
+
+```mermaid
+flowchart LR
+  subgraph TrainSide["训练侧"]
+    ME["Model Engine"] --> CE["Checkpoint Engine"]
+  end
+  subgraph Coord["协调器 (Driver)"]
+    CEM["CheckpointEngineManager"] --> TB["TopologyBuilder<br/>为训练/采样双方构建拓扑与 PG"]
+  end
+  subgraph RolloutSide["采样侧"]
+    TWG["Trainer WorkerGroup"] -- "发送权重" --> RWG["Rollout WorkerGroup"]
+    RWG -- "接收" --> CEW["CheckpointEngineWorker"] --> SA["更新 ServerAdapter (vLLM / SGLang)"]
+  end
+
+  CE -. "受控触发" .-> CEM
+  TB -. "分配 PG 与建组" .-> TWG
+  TB -. "分配 PG 与建组" .-> RWG
+```
+
+落到 `verl/checkpoint_engine/base.py` 源码中，每次触发都会固化执行以下四步标准协议：
 
 ```python
 # 1. 中止推理副本上所有残留/在途生成请求，保证状态干净

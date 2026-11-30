@@ -26,6 +26,19 @@
 | **`actor.ppo_mini_batch_size`** | Actor 每更新 1 次权重消耗的 Prompt 数 | veRL 源码强制同一 Prompt 的 `n` 条回答留在同一批内，真实 Mini-Batch 轨迹数为 **`mini_batch_size × rollout.n`** | 决定单轮 Rollout 后更新多少次 Optimizer；越大越稳但同步期更长 |
 | **`actor.ppo_micro_batch_size_per_gpu`** | 每张 GPU 单次前向/反向实际塞入的微批 | 真实 Micro-Batch 轨迹数为 `micro_bs × rollout.n`（每累积 `n = mini_batch / micro_batch` 个微批执行一次 `optimizer.step()`） | **真正决定单卡激活值显存占用**的阀门 |
 
+三层 Batch 与梯度累积、权重同步之间的完整调度闭环如下图所示：
+
+```mermaid
+flowchart LR
+  ActorRollout["Actor_Rollout 模型"] -- "采样 train_batch_size 条" --> RolloutSamples["Rollout 样本池"]
+  RolloutSamples -- "按 mini_batch_size 切分 (共 s 步)" --> Trainer["Trainer (参数更新步)"]
+  Trainer -- "按 micro_batch_size 切分" --> Bwd["Loss 计算 & 反向传播"]
+  Bwd --> GradAcc{"是否完成梯度累积 n 次?"}
+  GradAcc -- "否 (继续累积)" --> Bwd
+  GradAcc -- "是 (optimizer.step)" --> SyncCheck["完成 1 个 Mini-Batch 更新"]
+  SyncCheck -- "每 s 次更新 sync model weights" --> ActorRollout
+```
+
 由此可精确定义 RL 训练的**在线程度（On-policy Degree）** $s$（当 `ppo_epochs = 1` 时）：
 
 $$s = \text{ppo\_epochs} \times \frac{\text{data.train\_batch\_size}}{\text{actor.ppo\_mini\_batch\_size}}$$
@@ -86,7 +99,7 @@ $$s = \text{ppo\_epochs} \times \frac{\text{data.train\_batch\_size}}{\text{acto
 
 ### 3.2 自定义 Reward 函数与业务落地三路线
 
-在 veRL 中，自定义奖励函数只需实现签名 `compute_score(data_source, solution_str, ground_truth, extra_info=None)` 并通过 `custom_reward_function.path` 与 `.name` 挂载（配合 `reward_model.reward_manager=naive|batch|prime|dapo` 控制串行/批量并发调用）。业务上产生奖励信号分为三条清晰路线：
+在 veRL 中，Reward 调度器位于 `verl/trainer/ppo/reward.py::compute_reward()`（具体双分支路由图参见 **[第 04 篇三列调用链与 Reward 路由图](#/ray-verl/verl-architecture-and-hybridflow)**）：当 `reward_model.enable=True` 时走神经 RM 路径；当关闭 RM 时进入 `NativeRewardManager.__call__()`，若配置了 `custom_reward_function.path` 与 `.name`（签名 `compute_score(data_source, solution_str, ground_truth, extra_info=None)`）则执行用户自定义打分函数，否则回落到内置 `default_compute_score()`（如 `gsm8k.py`），并配合 `reward_model.reward_manager=naive|batch|prime|dapo` 控制串行或批量并发调用。业务上产生奖励信号分为三条清晰路线：
 - **规则奖励（Rule-based）**：用于数学/代码及带强结构约束的任务（JSON Schema、字数/格式控制、工具调用终态验证）；
 - **奖励模型（RM / Rubric-RM）**：用于无唯一标准答案、偏主观风格或开放域生成（详见 [Rubric RL 专题](#/rubric-rl/overview)）；
 - **线上后验反馈**：直接采用真实用户点击/转化等后验信号，准确度最高但训练反馈周期最长。

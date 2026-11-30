@@ -19,6 +19,28 @@
 | **大规模内容理解** | 碎片化计算集群孤岛；离线预处理与本地/远端推理之间 IO 与序列化成本高；JVM 生态迭代慢 | **碎片资源统一纳管 + 推理本地化 + Ray Data Streaming** | ① 跨集群资源池按 Task 声明统一调度；② **推理 Actor 常驻 GPU Worker**，CPU Worker 预处理完通过 Object Store 零拷贝直传；③ 逐步将 JVM 链路平滑迁入 Pure Ray 流式架构 |
 | **推荐多模态生产** | 流式 DAG（Go 引擎）与批式 Ray Data 编排框架各自独立，规则与特征逻辑难以复用 | **统一 DSL 抽象 + 流批一体演进** | 短期以统一 DSL 收敛批式框架（Ray Core / Ray Data），长期探索 Ray Streaming 统一流批底座 |
 
+其中，在大规模**序列预训练（PreTrain On Ray）局部本地化推理**改造中，CPU 预处理任务池（可扩展至 `world_size=16384`）负责样本分片与随机抽样、关联外部 Embedding 特征库，再直接通过同集群内存/调度送入两类常驻 GPU Actor 池完成本地批量推理：
+
+```mermaid
+flowchart LR
+  Input["User Sequence / Hive Table<br/>(原始用户行为与内容序列)"] --> CPUPool["CPU ResourcePool (Ray Tasks)<br/>world_size 可达 16384: 分片 & 抽样"]
+  CPUPool --> Shuffle["Shuffle & 特征拼接"]
+  Emb[("外部 Embedding 特征库")] --> Shuffle
+  Shuffle --> GPUA["GPU 资源池 A (Ray Actors)<br/>Sample Batch + UE 本地推理"]
+  Shuffle --> GPUB["GPU 资源池 B (Ray Actors)<br/>异构模型本地推理"]
+  GPUA --> Sink[("KV / NoSQL 推理结果存储")]
+  GPUB --> Sink
+```
+
+而在**实时流式多模态链路**的 Pure Ray 演进上，团队经历了从“重 JVM 链路”到“理想 Pure Ray”、再到工程上可灰度降级共存的三条路径权衡：
+
+```mermaid
+flowchart LR
+  MQ[("Kafka / 分布式消息队列")] --> A1["路径 A (传统基线): 流式引擎 (Flink) -> 在线特征图服务"] --> Inf["Python 推理主控 (IPC I/O) -> GPU Worker 推理"]
+  MQ --> B1["路径 B (理想 Pure Ray): Ray Data Streaming -> Ray Serve (特征算子自动翻译)"] --> Inf
+  MQ --> C1["路径 C (平滑过渡): Ray Data Streaming -> 现有在线特征图服务"] --> Inf
+```
+
 ---
 
 ## 二、Ray 生态五大核心数据处理技术路线横评
@@ -39,37 +61,82 @@
 
 ## 三、统一多模态数据处理框架设计（Unified DSL + Coordinator）
 
-为了在不重造底层引擎的前提下收敛业务接入成本、同时保留各引擎的特长（如 Spark/Daft 做关系清洗与下载、Ray Data 做流式推理、Engine-on-Ray 做字段级特征图），工程上可构建一层**“Unified DSL + IR/Planner + Coordinator 协同运行时”**的融合架构：
+为了在不重造底层引擎的前提下收敛业务接入成本、同时保留各引擎的特长（如 Spark/Daft 做关系清洗与下载、Ray Data 做流式推理、Engine-on-Ray 做字段级特征图），工程上构建了一套**四层解耦的“Unified DSL + 编译插件 + Coordinator + 可插拔 Exchange”融合架构**：
 
 ```mermaid
 flowchart TB
-  DSL["Unified DataFrame DSL<br/>(关系代数 + Daft 多模态原生算子 + 字段级特征图语法并集)"] --> Planner["Planner 切分与匹配"]
-  Planner --> Seg1["Segment A (如 Daft / Spark)<br/>关系过滤与媒体下载"]
-  Planner --> Seg2["Segment B (如 Ray Data)<br/>GPU 模型推理与落盘"]
-  Planner --> UDF["独立 UDFNode (Engine-on-Ray)<br/>高性能字段级计算"]
+  subgraph L1["1. Unified DSL 层"]
+    DSL["DataFrame-like API<br/>(filter/select/join + url_download/decode_image + feature_udf)"]
+  end
 
-  Seg1 -- "Sink" --> Ex["ExchangeNode<br/>(Object Store / Paimon / MQ 可插拔通道)"]
-  Ex -- "Source (Stage-by-Stage 或流水线)" --> Seg2
-  Seg2 <-- "Ray Actor Call / Arrow Flight" --> UDF
+  subgraph L2["2. 编译与插件层"]
+    direction LR
+    Planner["Planner<br/>引擎无关切分 -> IR (Segment / UDFNode / ExchangeNode) -> 算子映射与 Exchange 插入"]
+    Plugins["Engine Plugin Layer<br/>Daft Translator / Spark Translator / Exchange Coordinator Translator / Feature Graph Translator"]
+    Planner --> Plugins
+  end
 
-  Coord["Driver 侧 Coordinator<br/>(PlacementGroup 资源隔离 · 单跳 ObjectRef 故障感知 · 位点与通道重建)"] -. "调度、生命周期与容错控制" .-> Seg1
-  Coord -.-> Seg2
-  Coord -.-> Ex
-  Coord -.-> UDF
+  subgraph L3["3. 执行与协同层"]
+    direction LR
+    Runtimes["数据引擎运行时<br/>Daft | Ray Data | Spark | Engine-on-Ray"]
+    Coord["Coordinator (Driver 侧控制面)<br/>job_coordinator / resource_manager / stat_manager / ha_manager"]
+    Coord -. "调度 / 状态 / 容错控制" .-> Runtimes
+  end
+
+  subgraph L4["4. Runtime Exchange 层（控制面与数据面分离）"]
+    direction LR
+    USink["上游 Sink<br/>Daft(morsel->Arrow) / Ray Data(Block->Arrow) / Spark(partition->Arrow)"]
+    Channel["可插拔传输通道<br/>Object Store (同节点小数据) / 批式湖仓 (Paimon) / 流式队列 (Kafka)"]
+    DSource["下游 Source<br/>Daft(Arrow->morsel) / Ray Data(Arrow->Block) / UDFNode(Arrow->batch)"]
+    USink --> Channel --> DSource
+  end
+
+  L1 --> L2 --> L3 --> L4
 ```
 
-### 3.1 DSL 与三大逻辑抽象（IR）
+### 3.1 DSL、三大逻辑抽象（IR）与控制/数据面分离
 
 以所有引擎的最大公约数——**DataFrame API** 为基座，向上扩展多模态与特征图算子形成语法并集；Planner 将完整计算图切分为三类核心抽象：
 1. **`Segment`**：绑定到某一具体底层数据引擎（`daft` / `ray_data` / `spark`）的子图切片，记录 `engine_type`、`plan`、`input/output_schema`、`resource_hint` 与 `execution_mode`（`streaming` 或 `batch`）。准入的底层引擎必须具备 **DataFrame API、Arrow 数据面能力与引擎内部容错能力**。
-2. **`UDFNode`**：面向重负载特征处理或推理的引擎无关特化节点（如托管至嵌入式特征图引擎），独立声明 `runtime`、`resource_hint` 与 `batch_size`。各 `Segment` 执行到此逻辑时，通过 Coordinator 下发的客户端句柄以 **Ray Actor Call 或 Arrow Flight RPC** 远程调用，实现调用方与 UDF 运行时的上下文物理隔离。
-3. **`ExchangeNode`**：跨引擎边界的数据交换契约（定义上下游 Segment、Arrow/列存 Schema、`channel` 介质及 `one_to_one / broadcast / hash` 路由）。由于跨引擎 Exchange 必有成本，架构原则上**限制同一 Pipeline 内最多只发生单次引擎切换**。
+2. **`UDFNode`**：面向重负载特征处理或推理的引擎无关特化节点（如托管至嵌入式特征图引擎 Engine-on-Ray），独立声明 `runtime`、`resource_hint`（GPU/CPU/Concurrency）与 `batch_size`。各 `Segment` 执行到此逻辑时，通过 Coordinator 下发的句柄以 **Ray Actor Call 或 Arrow Flight RPC** 远程调用 `UDF Actor (Server)`：
+
+```mermaid
+flowchart LR
+  FeatDSL["特征 DSL"] --> Plan["Planner 生成<br/>UDFNode + Engine-on-Ray 可执行计划"]
+  Coord["Coordinator<br/>拉起/销毁 UDF 运行时"] -- "1. 下发 UDF Actor 句柄" --> Seg["Segment (Ray Data / Daft)<br/>注入 map(UDF Actor Caller)"]
+  Coord -- "2. 生命周期管控" --> UDFServer["UDF Actor (Server 端)<br/>独立 GPU / CPU / Concurrency"]
+  Seg <-- "3. Actor Call / RPC" --> UDFServer
+```
+
+3. **`ExchangeNode`**：跨引擎边界的数据交换契约（定义上下游 Segment、Arrow Schema、`channel` 介质及路由策略）。Coordinator 仅握住控制面（调度、状态监听、容错），数据面由内联在上下游 Segment 中的 Sink 与 Source 直接通过可插拔通道传输；由于跨引擎 Exchange 必有成本，架构原则上**限制同一 Pipeline 内最多只发生单次引擎切换**：
+
+```mermaid
+flowchart TB
+  Coord["控制面: Coordinator (Driver)<br/>任务调度控制 | 状态监听 | 容错"] -. "控制面指令" .-> SegUp
+  Coord -. "控制面指令" .-> SegDown
+  subgraph DataPlane["数据面: ExchangeNode 桥接"]
+    direction LR
+    SegUp["上游 Segment"] --> Sink["Exchange Sink"] --> Chan["Channel<br/>(object_store / paimon / kafka)"] --> Src["Exchange Source"] --> SegDown["下游 Segment"]
+  end
+```
 
 ### 3.2 PlacementGroup 强资源隔离与“子任务防逃逸”关键坑
 
 当两个异构引擎（例如 `Ray Data` 与 `Daft`）在同一 Ray 集群并发协作或流水线执行时，若不做物理级资源隔离，重算子很容易把另一组件彻底“饿死”。使用 Ray Core 的 **PlacementGroup（PG）+ Bundle** 可以原子性地预留不重叠的资源池：
 
 > **核心隐蔽暗坑**：Ray Data 内部默认会给自己的子任务强制打上 `"DEFAULT"` 调度策略，导致子任务直接**逃逸出父任务所在的 PlacementGroup**！必须显式将 `DataContext.get_current().scheduling_strategy = None`，配合 `placement_group_capture_child_tasks=True`，才能把整个 Ray Data Pipeline 牢牢锁死在指定资源池内。
+
+在典型“Daft 清洗 + Ray Data 流式执行 + Engine-on-Ray GPU 推理”三段式混合作业中，Coordinator 会为三方预申请互不重叠的 PlacementGroup，并把 `ExchangeNode` 的 Sink/Source 直接内联进各自 Segment 中执行：
+
+```mermaid
+flowchart TB
+  Coord["Coordinator 预分配三组互不重叠的 PlacementGroup"]
+  Coord --> PGDaft["pg_daft (STRICT_PACK, Bundle: CPU=3)<br/>Daft Segment + 内联 Exchange Sink"]
+  Coord --> PGData["pg_data (STRICT_PACK, Bundle: CPU=3)<br/>Ray Data Segment + 内联 Exchange Source"]
+  Coord --> PGUDF["pg_udf (PACK, Bundle: CPU=3, GPU=1)<br/>UDFNode (Engine-on-Ray / 推理 Actor Pool)"]
+  PGDaft -- "Exchange Channel" --> PGData
+  PGData <-- "Actor Call / RPC" --> PGUDF
+```
 
 ```python
 import ray
@@ -115,11 +182,26 @@ remove_placement_group(pg_daft)
 
 ### 3.3 Coordinator 端到端容错设计（At-Least-Once）
 
-Coordinator 秉持“组件内部容错由引擎自保，跨引擎边界由 Coordinator 接管”的分层原则：
+Coordinator 秉持“组件内部容错由引擎自保，跨引擎边界由 Coordinator 接管”的分层原则，围绕 **无心跳单跳 Future 监听 → 分层分支恢复 → PG 重申请** 形成完整容错闭环：
+
+```mermaid
+flowchart TB
+  Start["Coordinator 持有各 Segment / UDFNode 的 ObjectRef"] --> Catch["Ray 抛出 RayTaskError / RayActorError<br/>(单跳无心跳故障感知)"]
+  Catch --> CheckType{"故障节点类型?"}
+  CheckType -- "上游 Sink / 下游 Source" --> ExMode{"Exchange 运行模式?"}
+  ExMode -- "Stage-by-Stage" --> RebuildStage["清理受损中间数据并重建 Channel<br/>重跑上游或直读已有中间集"]
+  ExMode -- "Streaming 流水线" --> Offset["查询端到端 Checkpoint 位点<br/>按位点增量续跑或双端清空回溯"]
+  CheckType -- "UDFNode" --> RebuildUDF["重建 UDF Actor 并广播新句柄<br/>(调用侧短暂阻塞等待或降级返回默认值)"]
+  RebuildStage --> PGReset["释放并重新申请受损 PlacementGroup"]
+  Offset --> PGReset
+  RebuildUDF --> PGReset
+```
+
+具体恢复语义拆解如下：
 - **单跳无心跳故障感知**：Coordinator 持有每个 `Segment` 与 `UDFNode` 的 Ray `ObjectRef` Future。一旦任务失败，Ray 直接抛出 `RayTaskError` / `RayActorError`，感知链路只有一跳，既无需维护心跳超时阈值，也彻底避免心跳抖动引发的误判重跑。
 - **ExchangeNode 双向恢复**：
   - *Stage-by-Stage 模式*：上游 Sink 挂了清理中间数据重跑上游；下游 Source 挂了直接重读中间集；
-  - *流水线模式*：若上游不具备状态断点恢复而全量回溯，Coordinator 必须同步触发下游清空重消费以防大规模数据重复；若上下游均支持流式位点（如 Ray Data Streaming），则直接增量接续或拉取 Coordinator 记录的位点回溯。
+  - *流水线模式*：若上游不具备状态断点恢复而全量回溯，Coordinator 必须同步触发下游清空重消费以防大规模数据重复；若上下游均支持流式位点（如 Ray Data Streaming），则直接增量接续或拉取 Coordinator 记录的端到端位点回溯。
 - **UDFNode 故障重建**：Coordinator 重建失败的 UDF Actor 并向各 Segment 广播新句柄；调用侧在重连窗口期可选择短暂阻塞等待或降级返回安全默认值（如空值），随后释放并重新申请 PG。
 
 ---

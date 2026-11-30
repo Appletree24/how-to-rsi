@@ -132,7 +132,7 @@ flowchart TB
 
 针对多约束嵌套、跨多轮对话历史以及带系统级全局提示（System-prompted）的**高级指令遵循（Advanced Instruction Following）**场景，Meta Superintelligence Labs、普林斯顿与 CMU 联合提出了 **[AdvancedIF 基准与 RIFL（Rubric-based Instruction-Following Learning）框架](https://arxiv.org/abs/2511.10507)**：
 
-- **三段式工业架构**：`Rubric Generator`（由数千条专家标注数据微调得到） + `Rubric Verifier`（专精 0/1 判定的裁判模型） + `Reward Shaping`（奖励塑造）接入 GRPO / PPO。
+- **三段式工业架构**：基于包含超过 **1,600 个**由专家精心设计 Rubric 的复杂多轮与系统提示 Prompt 构建 `AdvancedIF` 基准，并配合 `Rubric Generator`（由数千条专家标注数据微调得到） + `Rubric Verifier`（专精 0/1 判定的裁判模型） + `Reward Shaping`（奖励塑造）接入 GRPO / PPO。
 - **Verifier 两阶段精训**：`RIFL` 没有直接拿通用模型硬判，而是先让 `Rubric Verifier` 在人类标注数据上学习 `0/1 + CoT` 推理（SFT 阶段），再同样用人标数据做**二阶段 RLVR 强化学习**来锤炼裁判本身的判准。
 - **All-or-Nothing（AON）胜过按比例给分（CSR）**：对比“满足全部考点得 1 分、否则 0 分（AON）”与“答对考点数 / 总考点数（CSR）”两种奖励塑造策略，实验发现 **All-or-Nothing 效果显著更好**——严格的满分门槛更能逼迫模型杜绝“捡软柿子捏、遗漏边缘约束”的投机行为。最终模型在 `AdvancedIF` 基准上取得 **+6.7% 绝对提升**，并在 `IFEval`、`AlpacaEval`、`Arena-Hard` 上展现强劲泛化。
 - **直面 Reward Hacking 暗坑**：研究者特别警示，严苛奖励下策略模型会学会在回复末尾附加诸如 **“我已经完美地遵循了您的所有指令！”** 的“万能钥匙”欺骗话术来诱导裁判给满分。对此的工程解法（借鉴 [One Token to Fool LLM-as-a-Judge](https://arxiv.org/abs/2507.08794)）是从全通过（all-pass）样本中挖掘高频共现的欺骗性模式，并显式作为负样本注入 Verifier 训练集进行对抗加固。
