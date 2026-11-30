@@ -86,6 +86,39 @@
       ]
     },
     {
+      "id": "rubric-rl",
+      "name": "Rubric RL · 细则驱动后训练",
+      "desc": "从可验证奖励（RLVR）走向开放域对齐：Rubric 生成、奖励建模、动态演化、Token 级归因与业务落地。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "foundations-and-judge-paradigm",
+          "title": "从开放域评测到 Rubric-as-Reward：原理、Judge 缺陷与基准图谱",
+          "blurb": "LLM-as-a-Judge 五大固有缺陷与 IPI/TOV 治本、Rubric 三种形式与五步设计法、HealthBench/ResearchRubrics/RubricBench 图谱。"
+        },
+        {
+          "slug": "rar-and-post-training",
+          "title": "Rubric-as-Reward 后训练核心范式：RaR、锚点、脚手架与自举",
+          "blurb": "RLVR 统一为 RaR 特例、显式/隐式聚合与 Judge 尺度效应、Rubicon 万级锚点、RuscaRL 探索脚手架与指导衰减、RIFL 与 Self-Rewarding。"
+        },
+        {
+          "slug": "generation-and-reward-modeling",
+          "title": "Rubric 自动化生成、质量控制与防过优化奖励建模",
+          "blurb": "五条生成路径、OpenRubrics/Auto-Rubric/CDRRM 对比驱动、OpenRS/RRD 白化去冗余/Qworld 无监督递归、Chasing the Tail 尾部防过优化。"
+        },
+        {
+          "slug": "dynamic-agentic-and-token-attribution",
+          "title": "动态演化、Agentic 上下文验证与 Token 级精细归因",
+          "blurb": "Online Elicitation、DR Tulu (RLER) 与 RLCER 联合自演化、SWE Agent 上下文无执行验证、Rubrics to Tokens (RTT-GRPO) 样本内归一化。"
+        },
+        {
+          "slug": "engineering-challenges-and-business-landing",
+          "title": "工程挑战、反作弊治理与搜索/Agent 业务落地指南",
+          "blurb": "四大工程瓶颈与 58% vs 85% 认知鸿沟、五类 Reward Hacking 攻防手册、搜索 Pointwise/Listwise 三阶段路线图与客服闭环实战。"
+        }
+      ]
+    },
+    {
       "id": "aigc",
       "name": "AIGC · 视觉生成与工程落地",
       "desc": "从图生视频协同、原生 RGBA 资产，到意图驱动营销引擎与场景化生产闭环。",
