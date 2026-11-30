@@ -82,6 +82,11 @@
           "slug": "aigc-auto-eval-models",
           "title": "多模态自动评测模型：EvalMuse、结构畸变检测与 RM 防刷分",
           "blurb": "EvalMuse-40K 与 1B FGA-BLIP2、RAHF 复现与 V1→V3 演进、NTIRE Top-3 架构权衡及 RM 藏手防刷分实战。"
+        },
+        {
+          "slug": "global-eval-orgs-and-standards",
+          "title": "全球 AI 评测机构全景与五维评判标尺（2026）",
+          "blurb": "五维权威判准（专业深度、可信独立性、行业影响力、更新频率、可复现性）；15 家全球活跃机构矩阵横评与可复现基准源码索引。"
         }
       ]
     },
@@ -129,11 +134,49 @@
       ]
     },
     {
-      "id": "aigc",
-      "name": "AIGC · 视觉生成与工程落地",
-      "desc": "从图生视频协同、原生 RGBA 资产，到意图驱动营销引擎与场景化生产闭环。",
+      "id": "training",
+      "name": "大模型训练 · 数据合成、预训练与后训练",
+      "desc": "贯通 Pre-training 基础架构、多阶段数据合成工厂、SFT 数据工程与配比、以及 GRPO / Online DPO / On-policy 蒸馏等后训练深度实践。",
       "overview": "overview.md",
       "steps": [
+        {
+          "slug": "llm-training-panorama",
+          "title": "大模型训练全景：预训练四步、Transformer 与后训练三阶火箭",
+          "blurb": "两阶段七节点训练管线、Transformer 注意力与 QKV 机制、3H 对齐、开源成本与模型实践对比、四大常见认知误区与多模态三步统一架构。"
+        },
+        {
+          "slug": "llm-synthetic-data-panorama",
+          "title": "大模型数据合成全景：生成方法、训练阶段映射与企业级数据工厂",
+          "blurb": "七阶段闭环、五大高级合成范式、八大训练阶段（含 Mid-training）落点、五层评估与下游效用消融、八大风险治理与 0-1-3-6 个月落地路线。"
+        },
+        {
+          "slug": "post-training-sft-and-data-art",
+          "title": "后训练工程实践（上）：开源框架选型、SFT 数据配比与训练调参艺术",
+          "blurb": "11 大开源训练框架全景对比、SmolLM3 9.65 万条 SFT 黄金配比实录、7 种对话模板解剖、Baby Baselines、IFThink 与超参玄学实证。"
+        },
+        {
+          "slug": "post-training-alignment-and-rl",
+          "title": "后训练工程实践（下）：GRPO 工程陷阱、DAPO 与 On-Policy 蒸馏",
+          "blurb": "GRPO Policy Lag 与异步化提速、/no_think 下的 Wait 奖赏作弊、DAPO 动态采样与截断长度定律、Online DPO / GOLD 跨分词器蒸馏。"
+        }
+      ]
+    },
+    {
+      "id": "aigc",
+      "name": "AIGC · 视觉生成与工程落地",
+      "desc": "从扩散/Flow Matching 底层原理与训练加速，到图生视频协同、原生 RGBA 资产与意图驱动营销闭环。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "image-gen-principles-and-architectures",
+          "title": "图像生成基石原理与架构演进：扩散模型、Flow Matching 到 DiT/自回归",
+          "blurb": "DDPM/DDIM/Score/ODE-SDE 数学脉络、采样器调优与 CFG、Flow Matching 直线流革命、SD→SDXL→SD3 MMDiT 与 Infinity 视觉自回归。"
+        },
+        {
+          "slug": "image-gen-training-serving-and-business",
+          "title": "图像生成训练工程、推理加速与商业化落地全景",
+          "blurb": "五阶工业数据工厂与 Defect-aware 过滤、PT→CT→SFT→Diffusion-DPO/Flow-GRPO 后训练全链、五层推理加速（FP8/稀疏/蒸馏）与 2C/2B 架构哲学。"
+        },
         {
           "slug": "video-production-pipelines",
           "title": "图生视频协同与短剧/广告全链路视频生产工程",
@@ -293,6 +336,50 @@
           "slug": "tricks",
           "title": "技巧",
           "blurb": "三路分区、下一排列、数组判环：75、31、287。"
+        }
+      ]
+    },
+    {
+      "id": "interview",
+      "hidden": true,
+      "name": "AI / Agent 架构师面试全书",
+      "desc": "隐藏专题：涵盖 124 个 AI 核心术语速查、Agent 基础与企业架构、记忆/规划/工具、上下文工程与 RAG、Coding/Multi-Agent/协议栈、推理加速安全与 2026 前沿系统设计。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "ai-glossary-124",
+          "title": "AI 核心术语 124 词全解（G1–G8 八大板块速查）",
+          "blurb": "模型基础与结构、后训练对齐、推理采样、RAG、Agent 安全、多模态语音、评测指标与推理工程 124 词速查表。"
+        },
+        {
+          "slug": "agent-foundations-and-system-design",
+          "title": "Agent 基础、系统设计与 Leader 视角（高频架构问答精粹）",
+          "blurb": "ChatBot/Workflow/Agent 边界、双闭环、L0-L5 谱系、六层企业架构、多租户与幂等容灾、技术选型与团队建设决策。"
+        },
+        {
+          "slug": "memory-planning-tools-and-workflows",
+          "title": "记忆、规划、工具调用与工作流编排（高频工程问答精粹）",
+          "blurb": "五类记忆与冲突遗忘链路、CoT/ReAct/ToT/Hierarchical 规划防幻觉、Tool UX 与退避熔断、Skill 渐进披露与 Saga/HITL。"
+        },
+        {
+          "slug": "context-engineering-and-rag",
+          "title": "上下文工程与 RAG 系统深潜（高频工程问答精粹）",
+          "blurb": "预算优先级与 KV/Prefix Cache 命中律、上下文失效治理、混合检索 RRF + Rerank、父子块、GraphRAG、前置 ACL 与 RAGAS 评测。"
+        },
+        {
+          "slug": "coding-multi-agent-and-protocols",
+          "title": "Coding、Multi-Agent 与生态协议栈（含实时语音与多模态）",
+          "blurb": "Repo Map 与 Apply Model、Multi-Agent 拓扑与防回音室、2026 六层协议栈（MCP/A2A/AG-UI/AP2）、GUI Grounding 与全双工 S2S。"
+        },
+        {
+          "slug": "enterprise-serving-security-and-llm-internals",
+          "title": "企业级工程部署、安全合规与 LLM 底层原理",
+          "blurb": "落地四件套、SSE 高并发背压与取消、提示注入与机器遗忘、GQA/MLA、RoPE/YaRN、FlashAttn/PagedAttn、投机采样与 3D 并行。"
+        },
+        {
+          "slug": "system-design-cases-2026-frontiers-and-traps",
+          "title": "系统设计实战、2026 前沿演进与高频踩坑（压轴专题）",
+          "blurb": "Deep Research/Coding/客服/Browser/数分等 7 大系统设计蓝图、RLVR 与轨迹飞轮、Overthinking/记忆投毒攻防与考前速记。"
         }
       ]
     }
