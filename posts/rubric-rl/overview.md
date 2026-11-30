@@ -2,26 +2,31 @@
 
 > **核心命题**：在数学与代码等可程序验证领域，RLVR（Reinforcement Learning with Verifiable Rewards）凭借确定性的二元对错信号实现了推理能力的跃升；但一旦走向医疗建议、深度研究、复杂指令遵循、搜索生成与开放式 Agent 交互，“标准答案”不复存在。**Rubric RL 并非某篇论文的局部技巧，而是一套把开放式任务拆解为“可评估、可训练、可诊断”结构化细则的方法体系**——它打通了“评测标准（Evaluation）”与“训练奖励（Reward Modeling & RL）”之间的断层，成为介于二元可验证奖励与黑箱偏好模型之间的第三条路。
 
-本专题与 [评测工程全景（#eval）](#/eval/overview) 形成上下游闭环：在 [评分细则、裁判设计与元评测校准](#/eval/rubrics-judges-and-meta-eval) 重点讨论线下评测口径与裁判校准的基础上，本模块沿着 **“基础范式与基准 → RaR 后训练 → 自动生成与奖励建模 → 动态演化与 Token 归因 → 工程治理与业务落地”** 的五篇脉络，系统梳理近年来学术界与工业界在 Rubric RL 方向的核心论文、算法数学形式、实验实证与工程实践。
+本专题与 [评测工程全景（#eval）](#/eval/overview) 形成上下游闭环：在 [评分细则、裁判设计与元评测校准](#/eval/rubrics-judges-and-meta-eval) 重点讨论线下评测口径与裁判校准的基础上，本模块沿着 **“上篇（01–05）：学术演进、RL 后训练、自动生成、动态与 Token 归因、业务落地 → 下篇（06–07）：工业编写/计分契约与 Agent Skill 工程飞轮”** 的七篇脉络，系统梳理学术前沿论文、算法数学形式、工业平台契约与一线实战闭环。
 
 ```mermaid
 flowchart TB
   Eval["评测专题：评分细则与元评测 (#eval)"] -. "评估标准左移为训练信号" .-> R1
 
-  subgraph Path["Rubric RL 五篇工程与研究脉络"]
+  subgraph Path["Rubric RL 七篇工程与研究脉络"]
     R1["01 · 基础范式与基准图谱<br/>(Judge 五大缺陷 · 五步设计法 · HealthBench/RubricBench)"]
     R2["02 · Rubric-as-Reward 后训练<br/>(RaR 统一形式化 · Rubicon 锚点 · RuscaRL · RIFL · Self-Rewarding)"]
     R3["03 · 自动生成与防过优化 RM<br/>(OpenRubrics · Auto-Rubric · CDRRM · RRD · Qworld · Chasing the Tail)"]
     R4["04 · 动态演化、Agentic 与 Token 归因<br/>(Online Elicitation · DR Tulu/RLER · RLCER · Agentic Rubrics · RTT-GRPO)"]
     R5["05 · 工程挑战与业务落地<br/>(58% vs 85% 认知瓶颈 · 5 类 Hacking 攻防 · 搜索三阶段 · 客服闭环)"]
+    R6["06 · 工业编写规范与平台契约<br/>(P0-P2 与 8 大审计规则 · DCG vs 公式反例 · 4 大计分口径 · 盲分与冻结 Hash)"]
+    R7["07 · Agent Skill 评测飞轮实战<br/>(约定驱动 + 双引擎 · 金标 4 大暗坑 · 入口/出口/记忆 · 测量自指)"]
   end
 
   R1 --> R2
   R1 --> R3
+  R1 --> R6
   R2 --> R4
   R3 --> R4
   R4 --> R5
   R2 --> R5
+  R5 --> R7
+  R6 --> R7
 ```
 
 ---
@@ -42,7 +47,7 @@ flowchart TB
 
 ---
 
-## 二、五篇内容路线图
+## 二、七篇内容路线图
 
 | 篇目 | 核心定位与涵盖的重点内容 | 状态 |
 | :--- | :--- | :--- |
@@ -51,6 +56,8 @@ flowchart TB
 | [03 · Rubric 自动化生成、质量控制与防过优化奖励建模](#/rubric-rl/generation-and-reward-modeling) | 五条 Rubric 生成路径选型；OpenRubrics（CRG 对比生成与一致性过滤，RewardBench `+6.8%`）、Auto-Rubric（70 对样本超越 10 万条数据训练的 8B RM）与 CDRRM（无专家对比合成）；OpenRS 自适应 Pairwise 协议、RRD 递归拆解与 $\Sigma^{-1/2}$ 白化加权（JudgeBench `+17.7pp`）、Qworld 无监督启发式递归（89% 覆盖率 + 79% 独特性）；Chasing the Tail 高奖励尾部错配与防过优化迭代框架 | 已上线 |
 | [04 · 动态演化、Agentic 上下文验证与 Token 级精细归因](#/rubric-rl/dynamic-agentic-and-token-attribution) | 静态 Rubric 三大天花板；Online Rubrics Elicitation 动态细则库；DR Tulu / RLER 正负演化细则（激励新证据、抑制抄 trace 刷引用）；RLCER 策略与生成器联合优化；Agentic Rubrics 无执行代码补丁验证与 Test-Time Scaling；Rubrics to Tokens（RTT-GRPO）相关性判别器与样本内 Token 组归一化消除长度偏差（`+8.5%` 算力开销化解训练崩溃） | 已上线 |
 | [05 · 工程挑战、反作弊治理与搜索/Agent 业务落地指南](#/rubric-rl/engineering-challenges-and-business-landing) | 鲁棒性、一致性、算力成本与认知瓶颈四大工程挑战；显式 vs 隐式聚合的产线选型权衡；五类 Reward Hacking（万能钥匙话术、凑引文、教条主义、长度/位置劫持、尾部伪影）成套防线；搜索 Pointwise/Listwise 场景与三阶段落地路线图；客服 Agent（ServBench）非对称奖惩与混合评测闭环实战；上线十问自检清单 | 已上线 |
+| [06 · 工业级 Rubric 编写规范、计分口径与平台契约设计](#/rubric-rl/rubric-authoring-and-scoring-spec) | P0/P1/P2 重要性分级、Good/Bad Case 写法、HR SaaS PRD 完整 5 条 Rubric 样例与八大质量审计规则；DCG 整档校准 vs 线性加权公式两大数学反例；得分点 v2、UX 双层（6 项诊断 + 4 条硬约束）、六维/四维加权纯可读性四大口径体系；判官盲分架构、JSON Schema 静态校验红线与趋势线 Hash 连续性设计 | 已上线 |
+| [07 · 从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战](#/rubric-rl/agent-skill-rubric-eval-flywheel) | 约定驱动目录契约与 `auto-evaluation + pinchbench-eval` 双引擎；真实数据驱动的 150 条质量拐点、14 维沉淀与 `severe_violation` 钳制；二元 `0/1` 胜过连续分的实证与 Judge JSON 落盘技法；金标四大结构陷阱；飞轮“入口 / 出口（80% 建议改错层）/ 记忆（JSONL 因果日志）”三大硬骨头、测量自指陷阱与 `autoresearch` 四前提批判 | 已上线 |
 
 ---
 
@@ -59,8 +66,8 @@ flowchart TB
 | 你的角色 | 建议优先阅读顺序 | 重点关注 |
 | :--- | :--- | :--- |
 | **后训练 / RL 算法研发** | `02 → 03 → 04 → 05` | RaR 显隐聚合与 GRPO 结合、RuscaRL 探索脚手架与指导衰减、RRD 白化去冗余、RLER/RLCER 动态演化、RTT-GRPO 样本内 Token 归一化与长度去偏 |
-| **评测 / Reward Model 工程师** | `01 → 03 → 05` | LLM-as-a-Judge 五大缺陷与 `IPI/TOV` 指标、Rubric 五步设计法与防御细则、OpenRubrics/CDRRM/Chasing the Tail 合成与尾部校准、RubricBench 质检标准 |
-| **搜索 / Agent 业务研发** | `01 → 04 → 05` | ResearchRubrics 与 Agentic Rubrics 无执行补丁验证、DR Tulu 搜索 trace 约束、搜索 Pointwise/Listwise 三阶段演进路径、客服混合流水线与非对称惩罚设计 |
+| **评测 / 平台与 RM 工程师** | `01 → 03 → 06 → 05` | Judge 五大缺陷与 `IPI/TOV`、P0-P2 与八大审计规则、DCG vs 公式反例、盲分架构与四大计分口径、OpenRubrics/CDRRM/Chasing the Tail |
+| **搜索 / Agent Skill 业务研发** | `01 → 04 → 05 → 07` | Agentic Rubrics 与 DR Tulu、搜索三阶段与客服非对称闭环、约定驱动 + 双引擎飞轮、金标隔离与入口/出口/记忆三大工程难题 |
 
 ---
 
@@ -107,3 +114,7 @@ flowchart TB
 | [Agentic Rubrics](https://arxiv.org/abs/2601.04171) | Agentic 上下文验证器 | 由专家 Agent 读取代码库与 PR 上下文生成 `rubric.yaml`，实现 SWE 补丁的无执行验证与排序 | [第 04 篇](#/rubric-rl/dynamic-agentic-and-token-attribution) |
 | [Rubrics to Tokens (RTT-GRPO)](https://arxiv.org/abs/2604.02795) | Token 级精细归因 | 提出相关性判别器与样本内 Token 组归一化，将响应级 Rubric 奖励精确投射到 Token 级优势 | [第 04 篇](#/rubric-rl/dynamic-agentic-and-token-attribution) |
 | [Judge 缺陷与反作弊三部曲](https://arxiv.org/abs/2512.16041) | Judge 稳定性与安全治理 | 涵盖情境偏好 `IPI/TOV`（[2512.16041](https://arxiv.org/abs/2512.16041)）、位置偏见（[2305.17926](https://ar5iv.labs.arxiv.org/html/23.05.17926)）与“万能钥匙”反作弊（[2507.08794](https://arxiv.org/abs/2507.08794)） | [第 01 篇](#/rubric-rl/foundations-and-judge-paradigm) & [第 05 篇](#/rubric-rl/engineering-challenges-and-business-landing) |
+| [Rubrics 综述（2606.08625）](https://arxiv.org/html/2606.08625) | Rubric 理论框架 | 系统定义 Rubrics 的显式性、结构化、可分解性与可验证性四大元属性及分类演进 | [第 06 篇](#/rubric-rl/rubric-authoring-and-scoring-spec) |
+| [LLM-RUBRIC (ACL 2024)](https://aclanthology.org/2024.acl-long.745.pdf) | 多维人工与模型校准 | 将人工评委的个体偏好与一致性纳入概率校准框架，破除“人工即天然金标准”迷思 | [第 06 篇](#/rubric-rl/rubric-authoring-and-scoring-spec) |
+| [GenRubric (2608.29856)](https://arxiv.org/abs/2608.29856) & [GEPA (2507.19457)](https://arxiv.org/pdf/2507.19457) | 查询生成与反思式 Prompt 演进 | 探索按查询动态生成细则与反思式优化，验证独立回归集与版本治理对防过拟合的关键作用 | [第 06 篇](#/rubric-rl/rubric-authoring-and-scoring-spec) |
+| [高价率运营 AI 工作台（大淘宝技术）](https://mp.weixin.qq.com/s/MK7cqiAAeU6MMrehFhSiWw) | 工业 Agent Skill 评测飞轮 | 约定驱动 + 双引擎架构、14 维二元 Rubric、金标四大陷阱及“入口/出口/记忆”工程复盘 | [第 07 篇](#/rubric-rl/agent-skill-rubric-eval-flywheel) |

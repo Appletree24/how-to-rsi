@@ -119,4 +119,4 @@ flowchart TB
 
 ---
 
-> **系列回溯**：回到 [Rubric RL 全景概览](#/rubric-rl/overview) 查看完整知识地图与论文索引，或对照阅读 [评测工程全景（#eval）](#/eval/overview) 深化线上/线下评测基础设施工程细节。
+> **下一篇预告**：把 Rubric 落地到多人协作的生产级评测平台与高频迭代的 Agent Skill 仓库时，出题人如何写清 `P0 / P1 / P2` 而不破坏趋势线？平台如何做判官盲分与四套口径算分？飞轮跑通后又为何会卡在“入口、出口、记忆”？请继续阅读下篇工程实务：[06 · 工业级 Rubric 编写规范、计分口径与平台契约设计](#/rubric-rl/rubric-authoring-and-scoring-spec) 与 [07 · 从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战](#/rubric-rl/agent-skill-rubric-eval-flywheel)。

@@ -115,6 +115,16 @@
           "slug": "engineering-challenges-and-business-landing",
           "title": "工程挑战、反作弊治理与搜索/Agent 业务落地指南",
           "blurb": "四大工程瓶颈与 58% vs 85% 认知鸿沟、五类 Reward Hacking 攻防手册、搜索 Pointwise/Listwise 三阶段路线图与客服闭环实战。"
+        },
+        {
+          "slug": "rubric-authoring-and-scoring-spec",
+          "title": "工业级 Rubric 编写规范、计分口径与平台契约设计",
+          "blurb": "P0-P2 与八大审计规则、DCG vs 公式反例、得分点 v2/UX 双层/可读性四大口径、判官盲分与冻结趋势线 Hash。"
+        },
+        {
+          "slug": "agent-skill-rubric-eval-flywheel",
+          "title": "从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战",
+          "blurb": "约定驱动 + 双引擎、14 维二元 Rubric 与金标四大暗坑、入口/出口/记忆三大硬骨头与测量自指批判。"
         }
       ]
     },
