@@ -4,7 +4,7 @@
 
 当系统从单轮问答演进为自主规划、调用工具、维护记忆并改变外部状态的 Agent 时，传统以“静态参考答案”或“总分加权”为核心的评测范式会系统性失灵：单次跑通可能是运气，多组件协同让问题难以归因，长程运行更会暴露出时间维度上的策略与行为漂移。
 
-本专题将大模型、Agent 与 AIGC 多模态评测的理论方法、统计校验、基础设施、垂类实战与工业视觉标准收束为一个**五幕十四篇**的完整体系：
+本专题将大模型、Agent 与 AIGC 多模态评测的理论方法、统计校验、基础设施、垂类实战、工业视觉标准以及评训耦合、安全红队与线上闭环收束为一个**六幕十八篇**的完整体系：
 
 ```mermaid
 flowchart TB
@@ -32,6 +32,12 @@ flowchart TB
     A12["12 视频与成片创作评测标准手册"]
     A13["13 EvalMuse、结构畸变检测与 RM 防刷分"]
   end
+  subgraph Act6["第六幕：算法评测进阶、安全红队与线上闭环"]
+    A15["15 评训耦合、坍塌诊断与算力 Pareto"]
+    A16["16 Tool/MCP、GUI、记忆与 MAS 专项实战"]
+    A17["17 安全红队、对抗评测与反作弊取证"]
+    A18["18 Harness 解耦、统计排名、A/B 与 EvalOps"]
+  end
 
   A1 --> A2
   A2 --> A3
@@ -50,11 +56,17 @@ flowchart TB
   A10 --> A12
   A11 --> A13
   A12 --> A13
+  A5 --> A15
+  A6 --> A15
+  A8 --> A16
+  A6 --> A17
+  A5 --> A18
+  A9 --> A18
 ```
 
 ---
 
-## 十四篇内容路线图
+## 十八篇内容路线图
 
 | 幕次 | 篇目 | 核心定位与解决的问题 | 状态 |
 | :--- | :--- | :--- | :--- |
@@ -72,6 +84,10 @@ flowchart TB
 | | [11 · 图像生成与编辑工业评测标准手册](#/eval/aigc-image-eval-standards) | V2.2 六大维度 1–5 锚点；i2i 有限创作空间 4.5 分封顶与跟拍 13 维演变路由；色偏/比例扣分与 9 大行业规范；8-Case 生图控变量实证（原生 RGBA、100 层 OCR 与多轮 MSE 漂移） | 已上线 |
 | | [12 · 视频生成与成片创作工业评测标准手册](#/eval/aigc-video-eval-standards) | V2.0 `4 L1 × 8 L2` 解耦体系与标注标准差 `≤ 8` 质控；【保持】三阶影响铁律与 V2V 条件矩阵；成片 0–1 五档与音画/物理真实性原子细则；100% 规则脚本校验双防线 | 已上线 |
 | | [13 · 多模态自动评测模型：EvalMuse、结构畸变检测与 RM 防刷分](#/eval/aigc-auto-eval-models) | `EvalMuse-40K` 与 1B `FGA-BLIP2`；`RAHF` 复现与 10K+ 像素级 V1→V3 演进；CVPR NTIRE Top-3 解耦 vs 联合架构权衡；4 大业务实证、VLM 盲区与“藏手式” RM Hacking 防护 | 已上线 |
+| **第六幕：算法评测进阶、安全红队与线上闭环** | [15 · 评训耦合：面向 Agent RL 后训练的过程评测、坍塌诊断与算力 Pareto](#/eval/rl-coupled-eval-and-pareto) | Train–Eval 六维 Parity 审计；无偏 `pass@k` vs `pass^k` 四象限坍塌诊断与 Held-out Canary 防作弊；Test-Time Compute 归一化 Pareto 前沿与 Checkpoint 三级准出 | 已上线 |
+| | [16 · 专项实战（补）：Tool/MCP、GUI/Browser、长程记忆与 Multi-Agent 评测工程](#/eval/domain-gui-memory-mcp-mas) | MCP 规模衰减曲线与等价多路径；GUI Grounding 与无头 OS/Web 沙箱；跨会话记忆五维矩阵与 Write→Retrieve→Use 归因；MAS 等预算基线、协调税、反事实归因与全双工语音 | 已上线 |
+| | [17 · Agent 安全红队、对抗评测与 Benchmark 反作弊取证](#/eval/agent-safety-redteam-and-anticheat) | 间接注入、MCP 投毒与记忆污染五大攻击面；ASR vs FRR 成对构造与 HITL 摘要一致性；自动化红队与 Sandbagging 检测；六大沙箱执行态作弊与四步法医级排查 SOP | 已上线 |
+| | [18 · 从离线到线上：Harness 解耦实验、统计排名模型、A/B 闭环与开源 EvalOps](#/eval/online-eval-harness-and-evalops) | `Model × Harness` $2 \times 2$ 因子分解；Cluster Bootstrap、BH-FDR 与 Bradley–Terry；Krippendorff $\alpha$ 与 Dawid–Skene；OOC、CUPED 与 6 类隐式信号；开源工具栈、VCR 回放与四元组 Lockfile | 已上线 |
 
 ---
 
@@ -79,8 +95,9 @@ flowchart TB
 
 | 你的角色 | 建议优先阅读顺序 | 重点关注 |
 | :--- | :--- | :--- |
-| **算法 / 模型研发** | `01 → 02 → 05 → 06 → 13` | 去污染、统计置信度与 `temperature=0` 波动、MultiPPI/EarlyEval、评测反哺训练数据合成、RL 奖励设计与防刷分 |
-| **Agent 应用工程师** | `02 → 03 → 04 → 07/08 → 10` | 决策点反推、行为触发器、数据溯源硬约束、高保真沙箱隔离、Coding 轨迹 Schema 与所属垂类实战口径 |
-| **QA / 评测平台工程师** | `02 → 03 → 04 → 06 → 10` | 质量闸门 vs 比较维度分离、YAML 与 Judge Prompt 工程、元评测校准、原子化编排与标准化准出红线 SOP |
+| **Agent 算法评测工程师** | `02 → 05 → 15 → 16 → 17 → 18` | 决策三层路由、ICC/统计降本、Train–Eval Parity 与熵坍塌、MCP/GUI/记忆/MAS 专项、安全红队与反作弊、`Model × Harness` 解耦、Cluster Bootstrap 与 OOC 闭环 |
+| **算法 / 模型研发** | `01 → 02 → 05 → 15 → 06 → 13` | 去污染、统计置信度与 `temperature=0` 波动、MultiPPI/EarlyEval、评训 Parity 与 `pass@k` 坍塌诊断、评测反哺训练数据合成、RL 奖励设计与防刷分 |
+| **Agent 应用工程师** | `02 → 03 → 04 → 07/08/16 → 17` | 决策点反推、行为触发器、数据溯源硬约束、高保真沙箱隔离、Coding/MCP/GUI/记忆专项口径与 HITL 行动安全防线 |
+| **QA / 评测平台工程师** | `02 → 03 → 04 → 06 → 10 → 18` | 质量闸门 vs 比较维度分离、YAML 与 Judge Prompt 工程、元评测校准、原子化编排、准出红线 SOP、标注 Ops 与开源 EvalOps 栈 |
 | **AIGC / 多模态视觉工程师** | `08 → 10 → 11 → 12 → 13` | 图像与视频工业 MOS/GSB 细则、i2i/跟拍/成片红线与脚本质检、`FGA-BLIP2` 与结构畸变 RM 工程实战 |
 | **技术负责人 / PM** | `02 → 05 → 09 → 14 → 10` | 决策优先评估 7 问清单、研发 5 道防线门禁、G1/G2/G3 发布准出 SOP、业界主流体系边界、全球评测机构可信度与商业水位 |

@@ -87,6 +87,26 @@
           "slug": "global-eval-orgs-and-standards",
           "title": "全球 AI 评测机构全景与五维评判标尺（2026）",
           "blurb": "五维权威判准（专业深度、可信独立性、行业影响力、更新频率、可复现性）；15 家全球活跃机构矩阵横评与可复现基准源码索引。"
+        },
+        {
+          "slug": "rl-coupled-eval-and-pareto",
+          "title": "评训耦合：面向 Agent RL 后训练的过程评测、坍塌诊断与算力 Pareto",
+          "blurb": "Train–Eval 六维 Parity 审计、无偏 pass@k 四象限坍塌诊断、Held-out Canary 防作弊、Test-Time Compute Pareto 前沿与 Checkpoint 三级准出。"
+        },
+        {
+          "slug": "domain-gui-memory-mcp-mas",
+          "title": "专项实战（补）：Tool/MCP、GUI/Browser、长程记忆与 Multi-Agent 评测工程",
+          "blurb": "大规模 MCP 衰减压测、GUI Grounding 与无头 OS/Web 沙箱、跨会话记忆 Write→Retrieve→Use 归因、MAS 等预算基线与语音延迟。"
+        },
+        {
+          "slug": "agent-safety-redteam-and-anticheat",
+          "title": "Agent 安全红队、对抗评测与 Benchmark 反作弊取证",
+          "blurb": "间接注入/MCP 投毒/记忆污染五大攻击面、ASR vs FRR 双轨 Pareto、HITL 确认链审计、Sandbagging 检测与六大沙箱作弊法医级排查 SOP。"
+        },
+        {
+          "slug": "online-eval-harness-and-evalops",
+          "title": "从离线到线上：Harness 解耦实验、统计排名模型、A/B 闭环与开源 EvalOps",
+          "blurb": "Model×Harness 因子分解、Cluster Bootstrap 与 BH-FDR、Bradley-Terry 排名、Krippendorff α/Dawid-Skene、OOC 与 CUPED 线上闭环及开源工具栈。"
         }
       ]
     },
@@ -241,16 +261,6 @@
           "slug": "pi",
           "title": "拆解 Pi：一个极简 Coding Harness 的工程取舍",
           "blurb": "不内置子 Agent、Plan Mode 和向量记忆，Pi 把复杂度押在了哪？先从记忆系统拆起。"
-        },
-        {
-          "slug": "pi-interview",
-          "title": "阶跃星辰（StepFun）端侧 Agent 开发岗社招面试准备",
-          "blurb": "从手机跨应用办事到座舱语音打断，按 8 个模块练习 32 道社招题，覆盖端云路由、任务恢复和真机灰度。"
-        },
-        {
-          "slug": "stepfun-agent-interview",
-          "title": "阶跃星辰（StepFun）Agent 开发工程师正式岗面试准备",
-          "blurb": "7 道阶跃候选人回忆题，40 道正式岗场景模拟题与逐题追问，覆盖 Pi、RAG、工具调用、评测和 Go 编码。"
         }
       ]
     },
