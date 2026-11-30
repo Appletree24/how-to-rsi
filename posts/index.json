@@ -162,6 +162,39 @@
       ]
     },
     {
+      "id": "ray-verl",
+      "name": "Ray 与 veRL · 分布式数据与 RL 训练基建",
+      "desc": "以 Ray Core 与 Object Store 为统一底座，打通千亿级多模态数据流（Ray Data / Daft / 视频 Pipeline）与多角色分布式强化学习引擎（veRL / HybridFlow）。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "ray-architecture-core-and-serve",
+          "title": "Ray 分布式计算底座：分层架构、Core 原语、Ray vs Spark 与 Ray Serve",
+          "blurb": "Master-Slave 与集群配置红线、Task/Actor/PG 原语与逻辑资源非隔离本质、异构流水线对比、Serve 三层控制环及 31 万视频迁百机实战。"
+        },
+        {
+          "slug": "ray-data-internals-and-best-practices",
+          "title": "Ray Data 深度解析：执行计划、流式引擎、企业级容错与 14 条最佳实践",
+          "blurb": "Logical→Physical DAG 与算子融合、StreamingExecutor 调度环、潮汐抢占三件套容错、小 Block Inline RPC OOM 暗坑与 14 条调参铁律。"
+        },
+        {
+          "slug": "multimodal-data-engines-and-video-pipelines",
+          "title": "大规模多模态数据处理：异构引擎融合架构与视频 Pipeline 工程实战",
+          "blurb": "Ray Data/RayDP/Daft/Core 五路线横评、Unified DSL + Coordinator、PG 强隔离防逃逸、BatchMapper 10× 提速与 571h 视频多卡压测账本。"
+        },
+        {
+          "slug": "verl-architecture-and-hybridflow",
+          "title": "veRL（HybridFlow）源码级架构深潜：混合控制器、引擎抽象、Rollout 与权重同步",
+          "blurb": "HybridFlow 十大论文概念到源码映射、RayPPOTrainer 主循环与 old_log_prob 重算机理、FSDP2/VeOmni/Megatron 对比及四步权重同步协议。"
+        },
+        {
+          "slug": "verl-grpo-training-and-tuning-guide",
+          "title": "veRL + GRPO 分布式强化学习实战：算力账本、显存并行调优、实验剖析与排障手册",
+          "blurb": "三层 Batch 与在线度公式、16×A100 耗时账本（Rollout 占 76%–85%）、OOM 七步止血法、GSM8K Token 级概率比显微镜与 12 类故障排障。"
+        }
+      ]
+    },
+    {
       "id": "aigc",
       "name": "AIGC · 视觉生成与工程落地",
       "desc": "从扩散/Flow Matching 底层原理与训练加速，到图生视频协同、原生 RGBA 资产与意图驱动营销闭环。",
