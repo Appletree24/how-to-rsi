@@ -42,11 +42,13 @@
 </header>
 
 <div class="layout wrap">
+  <button class="rail-toggle toggle-side" type="button" aria-controls="side" data-label="栏目导航"></button>
   <aside class="side" id="side" aria-label="Navigation"></aside>
   <main class="page">
     <article id="content"></article>
   </main>
   <aside class="toc" id="toc" aria-label="On this page"></aside>
+  <button class="rail-toggle toggle-toc" type="button" aria-controls="toc" data-label="文章目录"></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="diagram-modal" id="diagram-modal" role="dialog" aria-modal="true" aria-labelledby="dm-title" hidden>
@@ -1154,6 +1156,26 @@
   }
 
   // ---------- interactions ----------
+  document.querySelectorAll('.rail-toggle').forEach(function (button) {
+    var panel = button.getAttribute('aria-controls');
+    var key = 'celestial-log.' + panel + '-collapsed';
+    function setCollapsed(collapsed) {
+      document.body.classList.toggle(panel + '-collapsed', collapsed);
+      button.setAttribute('aria-expanded', String(!collapsed));
+      button.title = (collapsed ? '展开' : '收起') + button.dataset.label;
+      button.setAttribute('aria-label', button.title);
+    }
+    var saved = false;
+    try { saved = localStorage.getItem(key) === 'true'; } catch (e) {}
+    setCollapsed(saved);
+    button.addEventListener('click', function () {
+      var collapsed = button.getAttribute('aria-expanded') === 'true';
+      setCollapsed(collapsed);
+      try { localStorage.setItem(key, String(collapsed)); } catch (e) {}
+      onScroll();
+    });
+  });
+
   function closeDrawer() {
     document.body.classList.remove('drawer-open');
     $('menu').setAttribute('aria-expanded', 'false');
