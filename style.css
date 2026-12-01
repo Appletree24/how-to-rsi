@@ -129,15 +129,20 @@ img { max-width: 100%; height: auto; }
   white-space: nowrap;
 }
 
-.nav { display: flex; gap: 4px; margin-right: 8px; }
+.nav {
+  --link-pad: clamp(6px, 0.65vw, 12px);
+  display: flex; gap: 4px; min-width: 0; margin-right: 8px;
+  overflow-x: auto; scrollbar-width: thin;
+}
 .nav a {
-  position: relative;
-  padding: 8px 12px;
+  position: relative; flex: none;
+  padding: 8px var(--link-pad);
+  white-space: nowrap; letter-spacing: 0.06em;
   color: var(--ink-2); text-decoration: none;
   transition: color 0.2s ease;
 }
 .nav a::after {
-  content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 1.5px;
+  content: ""; position: absolute; inset-inline: var(--link-pad); bottom: 3px; height: 1.5px;
   background: var(--acc);
   transform: scaleX(0); transform-origin: left;
   transition: transform 0.35s var(--ease);
@@ -737,7 +742,7 @@ th {
   color: var(--ink-2); white-space: nowrap;
   border-bottom: 1.5px solid var(--ink);
 }
-th:first-child, td:first-child { min-width: 5em; }
+th:first-child, td:first-child { box-sizing: content-box; min-width: 5em; }
 td:first-child { font-weight: 600; }
 tbody tr { transition: background-color 0.2s ease; }
 tbody tr:hover { background: var(--paper-2); }
@@ -1018,6 +1023,8 @@ body.modal-open { overflow: hidden; }
 
 /* ---------- responsive ---------- */
 @media (min-width: 900px) {
+  .head-in > :not(.nav) { flex-shrink: 0; }
+  .search input { width: clamp(6rem, 9vw, 9.5rem); }
   :is(.is-post, .is-module) .layout {
     --rail-motion: 320ms var(--ease);
     overflow-x: clip;

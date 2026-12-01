@@ -33,13 +33,13 @@ flowchart TB
 
 ## 一、五篇内容路线图
 
-| 篇目 | 核心定位与涵盖的重点内容 | 状态 |
-| :--- | :--- | :--- |
-| [01 · Ray 分布式计算底座：分层架构、Core 原语、Ray vs Spark 与 Ray Serve](#/ray-verl/ray-architecture-core-and-serve) | Master-Slave 物理架构与集群配置红线；Task/Actor/Object/PlacementGroup/RuntimeEnv 原语与**逻辑资源非隔离本质**；`preprocess→inference` 对照剖析 Ray vs Spark 异构流水线优势；Ray Serve 三层控制环与组合部署；31 万条视频 41 天缩至 15 小时的单机迁分布式原子提交实战 | 已上线 |
-| [02 · Ray Data 深度解析：执行计划、流式引擎、企业级容错与 14 条最佳实践](#/ray-verl/ray-data-internals-and-best-practices) | Logical→Physical DAG 编译与 `OperatorFusionRule`；Streaming Executor 主循环与 `RefBundle` 流水线调度；All-to-All 屏障阻塞；Block Checkpoint、潮汐抢占资源三件套、Task Speculation 与坏卡 Blacklist；小 Block `<10MB` Inline RPC 拖爆 Driver OOM 根因；14 条压测级最佳实践 | 已上线 |
-| [03 · 大规模多模态数据处理：异构引擎融合架构与视频 Pipeline 工程实战](#/ray-verl/multimodal-data-engines-and-video-pipelines) | 搜索/内容理解/推荐多模态链路痛点改造；Ray Data / RayDP / Daft / Ray Core 自定义算子 / 嵌入式特征图引擎五路线横评；Unified DSL（`Segment` / `UDFNode` / `ExchangeNode`）与 Coordinator 容错；PlacementGroup 隔离（防子任务逃逸）；声明式视频 Pipeline 6 大算子、`BatchMapper` 10× 提速与 571h 视频 `6/8/16×H20` 压测账本 | 已上线 |
-| [04 · veRL（HybridFlow）源码级架构深潜：混合控制器、引擎抽象、Rollout 与权重同步](#/ray-verl/verl-architecture-and-hybridflow) | HybridFlow 十大论文概念到源码映射；Hydra 装配 + Ray Single-Controller + SPMD 引擎分层；`RayPPOTrainer.fit` 6 步主循环精读；为何重新前向计算 `old_log_probs`；Dual-Clip PPO 与 `k1/k2/k3` KL 源码；`TrainingWorker→EngineRegistry` 抽象下的 FSDP2/VeOmni/Megatron 对比；`RolloutMode` 与 `CheckpointEngineManager` 四步权重同步；Qwen3-VL 8B 启动速查 | 已上线 |
-| [05 · veRL + GRPO 分布式强化学习实战：算力账本、显存并行调优、实验剖析与排障手册](#/ray-verl/verl-grpo-training-and-tuning-guide) | 重要性采样双重作用与正负优势截断直觉；三层 Batch 与在线程度 $s$ 公式及超慢 Reward 异步池设计；7B–70B GPU 最低资源与 16×A100 耗时账本（Rollout 占 76%–85%）；单机/多机 Ray/910B NPU 部署与权重合并；OOM 七步止血法与吞吐优化；GSM8K 准确率 `22.1%→90.1%` 实验与 Token 级概率比显微镜；12 类生产故障排障 | 已上线 |
+| 篇目 | 核心定位与涵盖的重点内容 |
+| :--- | :--- |
+| [01 · Ray 分布式计算底座：分层架构、Core 原语、Ray vs Spark 与 Ray Serve](#/ray-verl/ray-architecture-core-and-serve) | Master-Slave 物理架构与集群配置红线；Task/Actor/Object/PlacementGroup/RuntimeEnv 原语与**逻辑资源非隔离本质**；`preprocess→inference` 对照剖析 Ray vs Spark 异构流水线优势；Ray Serve 三层控制环与组合部署；31 万条视频 41 天缩至 15 小时的单机迁分布式原子提交实战 |
+| [02 · Ray Data 深度解析：执行计划、流式引擎、企业级容错与 14 条最佳实践](#/ray-verl/ray-data-internals-and-best-practices) | Logical→Physical DAG 编译与 `OperatorFusionRule`；Streaming Executor 主循环与 `RefBundle` 流水线调度；All-to-All 屏障阻塞；Block Checkpoint、潮汐抢占资源三件套、Task Speculation 与坏卡 Blacklist；小 Block `<10MB` Inline RPC 拖爆 Driver OOM 根因；14 条压测级最佳实践 |
+| [03 · 大规模多模态数据处理：异构引擎融合架构与视频 Pipeline 工程实战](#/ray-verl/multimodal-data-engines-and-video-pipelines) | 搜索/内容理解/推荐多模态链路痛点改造；Ray Data / RayDP / Daft / Ray Core 自定义算子 / 嵌入式特征图引擎五路线横评；Unified DSL（`Segment` / `UDFNode` / `ExchangeNode`）与 Coordinator 容错；PlacementGroup 隔离（防子任务逃逸）；声明式视频 Pipeline 6 大算子、`BatchMapper` 10× 提速与 571h 视频 `6/8/16×H20` 压测账本 |
+| [04 · veRL（HybridFlow）源码级架构深潜：混合控制器、引擎抽象、Rollout 与权重同步](#/ray-verl/verl-architecture-and-hybridflow) | HybridFlow 十大论文概念到源码映射；Hydra 装配 + Ray Single-Controller + SPMD 引擎分层；`RayPPOTrainer.fit` 6 步主循环精读；为何重新前向计算 `old_log_probs`；Dual-Clip PPO 与 `k1/k2/k3` KL 源码；`TrainingWorker→EngineRegistry` 抽象下的 FSDP2/VeOmni/Megatron 对比；`RolloutMode` 与 `CheckpointEngineManager` 四步权重同步；Qwen3-VL 8B 启动速查 |
+| [05 · veRL + GRPO 分布式强化学习实战：算力账本、显存并行调优、实验剖析与排障手册](#/ray-verl/verl-grpo-training-and-tuning-guide) | 重要性采样双重作用与正负优势截断直觉；三层 Batch 与在线程度 $s$ 公式及超慢 Reward 异步池设计；7B–70B GPU 最低资源与 16×A100 耗时账本（Rollout 占 76%–85%）；单机/多机 Ray/910B NPU 部署与权重合并；OOM 七步止血法与吞吐优化；GSM8K 准确率 `22.1%→90.1%` 实验与 Token 级概率比显微镜；12 类生产故障排障 |
 
 ---
 

@@ -982,7 +982,12 @@
     var navHtml = top.map(function (m) {
       return '<a' + (isOn(m) ? ' class="on"' : '') + ' href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
     }).join('');
-    $('nav').innerHTML = navHtml;
+    var nav = $('nav');
+    nav.innerHTML = navHtml;
+    var activeLink = nav.querySelector('.on');
+    if (activeLink && nav.scrollWidth > nav.clientWidth) {
+      activeLink.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }
     $('foot-nav').innerHTML = top.map(function (m) {
       return '<a href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
     }).join('');

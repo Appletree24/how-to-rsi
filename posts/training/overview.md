@@ -18,12 +18,12 @@ flowchart LR
 
 ## 四篇内容路线图
 
-| 篇目 | 核心主题与解决的工程问题 | 状态 |
-| :--- | :--- | :--- |
-| [01 · 大模型训练全景图鉴：预训练、Transformer、后训练与多模态](#/training/llm-training-panorama) | 两段式七节点全链路图谱；预训练四部曲与 Scaling Law；Transformer Decoder-Only 与 Q/K/V 自注意力机制；后训练三级火箭与 3H 对齐原则；成本（95% vs <5%）与数据规模对照、主流模型路线及多模态三步对齐框架 | 已上线 |
-| [02 · 大模型数据合成全景：生成方法、训练阶段映射与企业级数据工厂](#/training/llm-synthetic-data-panorama) | 十大核心判断与七阶段生命周期；Self-Instruct / Evol-Instruct / Magpie / RAG-grounded / Agentic 五大高级方法；八大训练阶段落点（重点剖析 Mid-training 6 大用途与 5 项验证）；五层评估与下游效用消融；八大风险治理与九模块企业级数据工厂 | 已上线 |
-| [03 · LLM 后训练实战（上）：评测先行、数据配比与 SFT 避坑手册](#/training/post-training-sft-and-data-art) | DL vs RL 与 SFT vs RL 深度对照；Be Paranoid 评测先行（去污染 + Vibe Check）；11 大主流后训练框架选型；`SmolLM3` 推理/非推理 Token 配比艺术；7 大 Chat Template 差异与训练期保留 `<think>` 铁律；Baby Baselines、User Masking、Packing 利弊与 `3e-6–1e-5` 学习率红线 | 已上线 |
-| [04 · LLM 后训练实战（下）：DPO、GRPO、防假思考与 GOLD 跨词表蒸馏](#/training/post-training-alignment-and-rl) | 突破模仿学习瓶颈：DPO / KTO / ORPO / APO-zero 算法对比与 LR/Beta/数据量消融；Semi-online DPO vs GRPO 实证；RLVR 与异步 GRPO（Policy Lag + 重要性采样 + 截断，`4–5×` 吞吐）；`/no_think` 伪思考 `"Wait..."` 破解与 DAPO 超长惩罚；On-policy 蒸馏 10× 算力优势与 **GOLD 跨词表蒸馏** | 已上线 |
+| 篇目 | 核心主题与解决的工程问题 |
+| :--- | :--- |
+| [01 · 大模型训练全景图鉴：预训练、Transformer、后训练与多模态](#/training/llm-training-panorama) | 两段式七节点全链路图谱；预训练四部曲与 Scaling Law；Transformer Decoder-Only 与 Q/K/V 自注意力机制；后训练三级火箭与 3H 对齐原则；成本（95% vs <5%）与数据规模对照、主流模型路线及多模态三步对齐框架 |
+| [02 · 大模型数据合成全景：生成方法、训练阶段映射与企业级数据工厂](#/training/llm-synthetic-data-panorama) | 十大核心判断与七阶段生命周期；Self-Instruct / Evol-Instruct / Magpie / RAG-grounded / Agentic 五大高级方法；八大训练阶段落点（重点剖析 Mid-training 6 大用途与 5 项验证）；五层评估与下游效用消融；八大风险治理与九模块企业级数据工厂 |
+| [03 · LLM 后训练实战（上）：评测先行、数据配比与 SFT 避坑手册](#/training/post-training-sft-and-data-art) | DL vs RL 与 SFT vs RL 深度对照；Be Paranoid 评测先行（去污染 + Vibe Check）；11 大主流后训练框架选型；`SmolLM3` 推理/非推理 Token 配比艺术；7 大 Chat Template 差异与训练期保留 `<think>` 铁律；Baby Baselines、User Masking、Packing 利弊与 `3e-6–1e-5` 学习率红线 |
+| [04 · LLM 后训练实战（下）：DPO、GRPO、防假思考与 GOLD 跨词表蒸馏](#/training/post-training-alignment-and-rl) | 突破模仿学习瓶颈：DPO / KTO / ORPO / APO-zero 算法对比与 LR/Beta/数据量消融；Semi-online DPO vs GRPO 实证；RLVR 与异步 GRPO（Policy Lag + 重要性采样 + 截断，`4–5×` 吞吐）；`/no_think` 伪思考 `"Wait..."` 破解与 DAPO 超长惩罚；On-policy 蒸馏 10× 算力优势与 **GOLD 跨词表蒸馏** |
 
 ---
 

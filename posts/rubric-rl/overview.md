@@ -49,15 +49,15 @@ flowchart TB
 
 ## 二、七篇内容路线图
 
-| 篇目 | 核心定位与涵盖的重点内容 | 状态 |
-| :--- | :--- | :--- |
-| [01 · 从开放域评测到 Rubric-as-Reward：原理、Judge 缺陷与基准图谱](#/rubric-rl/foundations-and-judge-paradigm) | 开放域评测痛点与 Rubric 双核架构（Generator + Verifier）；LLM-as-a-Judge 五大固有缺陷与 `IPI/TOV` 治本；考点清单 / 加权求和 / Likert 三形式对比；Q-Rubric 六维质检与五步设计法；HealthBench、OpenAI Evals、ResearchRubrics、RubricBench（58% vs 85% 差距）与 Autorubric | 已上线 |
-| [02 · Rubric-as-Reward 后训练核心范式：RaR、锚点、脚手架与自举](#/rubric-rl/rar-and-post-training) | RaR 问题形式化与 RLVR 特例统一证明；显式聚合 vs 隐式聚合数学定义与 Judge 尺度效应（Qwen-7B `+4.7%`）；RaR 在 HealthBench（`+31%`）与 GPQA-Diamond（`+7%`）消融及六大评审争议；Rubicon 万级锚点高样本效率；RuscaRL 探索脚手架与指导衰减（HealthBench-500 `23.6 → 50.3`）；RIFL（All-or-Nothing 与两阶段 Verifier）与 Self-Rewarding 自举闭环 | 已上线 |
-| [03 · Rubric 自动化生成、质量控制与防过优化奖励建模](#/rubric-rl/generation-and-reward-modeling) | 五条 Rubric 生成路径选型；OpenRubrics（CRG 对比生成与一致性过滤，RewardBench `+6.8%`）、Auto-Rubric（70 对样本超越 10 万条数据训练的 8B RM）与 CDRRM（无专家对比合成）；OpenRS 自适应 Pairwise 协议、RRD 递归拆解与 $\Sigma^{-1/2}$ 白化加权（JudgeBench `+17.7pp`）、Qworld 无监督启发式递归（89% 覆盖率 + 79% 独特性）；Chasing the Tail 高奖励尾部错配与防过优化迭代框架 | 已上线 |
-| [04 · 动态演化、Agentic 上下文验证与 Token 级精细归因](#/rubric-rl/dynamic-agentic-and-token-attribution) | 静态 Rubric 三大天花板；Online Rubrics Elicitation 动态细则库；DR Tulu / RLER 正负演化细则（激励新证据、抑制抄 trace 刷引用）；RLCER 策略与生成器联合优化；Agentic Rubrics 无执行代码补丁验证与 Test-Time Scaling；Rubrics to Tokens（RTT-GRPO）相关性判别器与样本内 Token 组归一化消除长度偏差（`+8.5%` 算力开销化解训练崩溃） | 已上线 |
-| [05 · 工程挑战、反作弊治理与搜索/Agent 业务落地指南](#/rubric-rl/engineering-challenges-and-business-landing) | 鲁棒性、一致性、算力成本与认知瓶颈四大工程挑战；显式 vs 隐式聚合的产线选型权衡；五类 Reward Hacking（万能钥匙话术、凑引文、教条主义、长度/位置劫持、尾部伪影）成套防线；搜索 Pointwise/Listwise 场景与三阶段落地路线图；客服 Agent（ServBench）非对称奖惩与混合评测闭环实战；上线十问自检清单 | 已上线 |
-| [06 · 工业级 Rubric 编写规范、计分口径与平台契约设计](#/rubric-rl/rubric-authoring-and-scoring-spec) | P0/P1/P2 重要性分级、Good/Bad Case 写法、HR SaaS PRD 完整 5 条 Rubric 样例与八大质量审计规则；DCG 整档校准 vs 线性加权公式两大数学反例；得分点 v2、UX 双层（6 项诊断 + 4 条硬约束）、六维/四维加权纯可读性四大口径体系；判官盲分架构、JSON Schema 静态校验红线与趋势线 Hash 连续性设计 | 已上线 |
-| [07 · 从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战](#/rubric-rl/agent-skill-rubric-eval-flywheel) | 约定驱动目录契约与 `auto-evaluation + pinchbench-eval` 双引擎；真实数据驱动的 150 条质量拐点、14 维沉淀与 `severe_violation` 钳制；二元 `0/1` 胜过连续分的实证与 Judge JSON 落盘技法；金标四大结构陷阱；飞轮“入口 / 出口（80% 建议改错层）/ 记忆（JSONL 因果日志）”三大硬骨头、测量自指陷阱与 `autoresearch` 四前提批判 | 已上线 |
+| 篇目 | 核心定位与涵盖的重点内容 |
+| :--- | :--- |
+| [01 · 从开放域评测到 Rubric-as-Reward：原理、Judge 缺陷与基准图谱](#/rubric-rl/foundations-and-judge-paradigm) | 开放域评测痛点与 Rubric 双核架构（Generator + Verifier）；LLM-as-a-Judge 五大固有缺陷与 `IPI/TOV` 治本；考点清单 / 加权求和 / Likert 三形式对比；Q-Rubric 六维质检与五步设计法；HealthBench、OpenAI Evals、ResearchRubrics、RubricBench（58% vs 85% 差距）与 Autorubric |
+| [02 · Rubric-as-Reward 后训练核心范式：RaR、锚点、脚手架与自举](#/rubric-rl/rar-and-post-training) | RaR 问题形式化与 RLVR 特例统一证明；显式聚合 vs 隐式聚合数学定义与 Judge 尺度效应（Qwen-7B `+4.7%`）；RaR 在 HealthBench（`+31%`）与 GPQA-Diamond（`+7%`）消融及六大评审争议；Rubicon 万级锚点高样本效率；RuscaRL 探索脚手架与指导衰减（HealthBench-500 `23.6 → 50.3`）；RIFL（All-or-Nothing 与两阶段 Verifier）与 Self-Rewarding 自举闭环 |
+| [03 · Rubric 自动化生成、质量控制与防过优化奖励建模](#/rubric-rl/generation-and-reward-modeling) | 五条 Rubric 生成路径选型；OpenRubrics（CRG 对比生成与一致性过滤，RewardBench `+6.8%`）、Auto-Rubric（70 对样本超越 10 万条数据训练的 8B RM）与 CDRRM（无专家对比合成）；OpenRS 自适应 Pairwise 协议、RRD 递归拆解与 $\Sigma^{-1/2}$ 白化加权（JudgeBench `+17.7pp`）、Qworld 无监督启发式递归（89% 覆盖率 + 79% 独特性）；Chasing the Tail 高奖励尾部错配与防过优化迭代框架 |
+| [04 · 动态演化、Agentic 上下文验证与 Token 级精细归因](#/rubric-rl/dynamic-agentic-and-token-attribution) | 静态 Rubric 三大天花板；Online Rubrics Elicitation 动态细则库；DR Tulu / RLER 正负演化细则（激励新证据、抑制抄 trace 刷引用）；RLCER 策略与生成器联合优化；Agentic Rubrics 无执行代码补丁验证与 Test-Time Scaling；Rubrics to Tokens（RTT-GRPO）相关性判别器与样本内 Token 组归一化消除长度偏差（`+8.5%` 算力开销化解训练崩溃） |
+| [05 · 工程挑战、反作弊治理与搜索/Agent 业务落地指南](#/rubric-rl/engineering-challenges-and-business-landing) | 鲁棒性、一致性、算力成本与认知瓶颈四大工程挑战；显式 vs 隐式聚合的产线选型权衡；五类 Reward Hacking（万能钥匙话术、凑引文、教条主义、长度/位置劫持、尾部伪影）成套防线；搜索 Pointwise/Listwise 场景与三阶段落地路线图；客服 Agent（ServBench）非对称奖惩与混合评测闭环实战；上线十问自检清单 |
+| [06 · 工业级 Rubric 编写规范、计分口径与平台契约设计](#/rubric-rl/rubric-authoring-and-scoring-spec) | P0/P1/P2 重要性分级、Good/Bad Case 写法、HR SaaS PRD 完整 5 条 Rubric 样例与八大质量审计规则；DCG 整档校准 vs 线性加权公式两大数学反例；得分点 v2、UX 双层（6 项诊断 + 4 条硬约束）、六维/四维加权纯可读性四大口径体系；判官盲分架构、JSON Schema 静态校验红线与趋势线 Hash 连续性设计 |
+| [07 · 从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战](#/rubric-rl/agent-skill-rubric-eval-flywheel) | 约定驱动目录契约与 `auto-evaluation + pinchbench-eval` 双引擎；真实数据驱动的 150 条质量拐点、14 维沉淀与 `severe_violation` 钳制；二元 `0/1` 胜过连续分的实证与 Judge JSON 落盘技法；金标四大结构陷阱；飞轮“入口 / 出口（80% 建议改错层）/ 记忆（JSONL 因果日志）”三大硬骨头、测量自指陷阱与 `autoresearch` 四前提批判 |
 
 ---
 

@@ -54,10 +54,10 @@ flowchart TB
 
 ## 专题篇目导航
 
-| 篇目 | 核心聚焦 | 关键问题与工程产出 | 状态 |
-| :--- | :--- | :--- | :--- |
-| [01 · 当 AI 写出 90% 的代码：Claude Code 团队的规模化 Code Review 工程体系](#/agentic-eng/claude-code-review-at-scale) | **组织与系统视角** | 从“有人读过吗”转向双边人工成本优化；`6+1` 纵深防御架构；`CLAUDE.md` 与 `REVIEW.md` 契约化；事故即 Eval 与“50 轮死循环”收敛治理；按需生成切片 Explainer 替代线性读 Diff。 | 已上线 |
-| [02 · 当 Agent 接管执行后，如何守住人类的批判性思维与问责边界](#/agentic-eng/critical-thinking-with-agents) | **个体与认知视角** | 认知卸载 $\rightarrow$ 推诿 $\rightarrow$ 投降光谱；沃顿实证与“借来的自信”；四大隐性债务（认知/理解/意图/编排税）；绿灯幻觉与验证投降；双向放大 Prompt、品味复利与“监督悖论”。 | 已上线 |
+| 篇目 | 核心聚焦 | 关键问题与工程产出 |
+| :--- | :--- | :--- |
+| [01 · 当 AI 写出 90% 的代码：Claude Code 团队的规模化 Code Review 工程体系](#/agentic-eng/claude-code-review-at-scale) | **组织与系统视角** | 从“有人读过吗”转向双边人工成本优化；`6+1` 纵深防御架构；`CLAUDE.md` 与 `REVIEW.md` 契约化；事故即 Eval 与“50 轮死循环”收敛治理；按需生成切片 Explainer 替代线性读 Diff。 |
+| [02 · 当 Agent 接管执行后，如何守住人类的批判性思维与问责边界](#/agentic-eng/critical-thinking-with-agents) | **个体与认知视角** | 认知卸载 $\rightarrow$ 推诿 $\rightarrow$ 投降光谱；沃顿实证与“借来的自信”；四大隐性债务（认知/理解/意图/编排税）；绿灯幻觉与验证投降；双向放大 Prompt、品味复利与“监督悖论”。 |
 
 ---
 

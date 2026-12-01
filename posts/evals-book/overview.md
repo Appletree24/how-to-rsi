@@ -53,18 +53,18 @@ flowchart TB
 
 为保持“单篇深度足够、架构逻辑紧致”，我们将全书 12 章整合编排为 **10 篇系统长文**。下表展示原书章节映射、核心方法论及每篇的**深度/广度拓展增量**：
 
-| 篇目 | 对应原书章节 | 原书核心脉络与关键产物 | 本专题深度与广度拓展增量 | 状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| [01 · 基石篇：三大鸿沟、生命周期与评测设定](#/evals-book/foundations-three-gulfs-and-setups) | **Part I (Ch 1–2)** | Air Canada 判例、评测 vs 监控 vs 护栏、Three Gulfs、Analyze–Measure–Improve、Agent 五大组件与 ReAct、Prompt 七要素、绝对/对比评测 | EDD（评测驱动开发）与 Executable PRD、Spec Engineering 形式化分层、静态榜单污染与饱和失效机理 | 已上线 |
-| [02 · 错误分析篇：扎根理论与编码分类法](#/evals-book/error-analysis-open-axial-coding) | **Part II (Ch 3)** | 扎根理论迁移、`Trace/Span` 术语、维度元组合成、Open Coding 与 Axial Coding 互斥分类法、二元失败矩阵与首因归因 | 组合测试（$t$-way / Pairwise 正交覆盖）防元组爆炸、Python 失败 Pareto 与共现矩阵生成器、根因 vs 症状归因树 | 已上线 |
-| [03 · 协作评测篇：一致性指标与对齐治理](#/evals-book/collaborative-eval-iaa-and-alignment) | **Part II (Ch 4)** | 独裁专家 vs 团队协作、百分比一致性陷阱、Cohen's $\kappa$ 与 Krippendorff's $\alpha$、Trace #23 对齐会议 SOP、锚点集与反合成合谋 | $\kappa$ 的**患病率与偏倚悖论**（Prevalence/Bias Paradox）推导、**Gwet's AC1**、**Dawid–Skene** 隐真值 EM 模型与完整 IAA Python 模块 | 已上线 |
-| [04 · 自动评测器篇：LLM-as-Judge 与统计校正](#/evals-book/automated-evaluators-and-bias-correction) | **Part III (Ch 5)** | 参考/无参考指标、规则 vs Judge 选型、三集划分、Rogan–Gladen（1978）偏差校正、`judgy` Bootstrap 与 TPR/TNR 敏感度分析 | 全概率公式严谨推导、**联合双层 Bootstrap**（修正有限样本 $m$ 方差低估）与 Delta 法解析方差、与 **PPI/MultiPPI** 对比及位置/冗长偏见抑制 | 已上线 |
-| [05 · 多轮对话评测篇：三层粒度与用户模拟](#/evals-book/multi-turn-conversation-eval) | **Part III (Ch 6)** | Session / Turn / Coherence & Memory 三层评测、记忆四维（存储/检索/更新/过期）、前缀回放、User Simulator 与扰动测试 | 用户模拟器四大失效模式（奉承/早降/提示泄露/OOD）、可运行前缀回放与模拟框架、Lost-in-Conversation 与 `LoCoMo/LongMemEval` 基准 | 已上线 |
-| [06 · RAG 评测篇：合成 QA、排序指标与分块](#/evals-book/rag-evaluation-retrieval-and-generation) | **Part III (Ch 7)** | 两阶段检索、困难合成 QA（多跳/改写/否定/不可答）与过滤、`P@k/R@k/MRR/DCG/NDCG`、Chunking 网格调优、幻觉/遗漏/误解解耦 | `2×2` 检索×生成诊断矩阵、完整可运行检索评测与网格搜索 Python 引擎、`Hybrid+RRF`、Contextual Retrieval 与 Agentic RAG 评测 | 已上线 |
-| [07 · 工具与复杂 Agent 篇：热力图与安全](#/evals-book/tool-use-agents-and-adversarial-eval) | **Part III (Ch 8)** | 代理自主性谱系、选工具/生参数/执行/消化四阶段评测、**Transition Failure Heatmap**、图像/长文/PDF 复杂输入与对抗安全 | 可运行状态转移失败热力图 Python 构造器、MCP 工具规模衰减曲线与 Tool UX、沙箱终态断言（State Assertion）与间接注入/投毒攻防 | 已上线 |
-| [08 · CI/CD 与飞轮篇：回归门禁与线上监控](#/evals-book/cicd-monitoring-and-flywheel) | **Part IV (Ch 9)** | LLM vs 传统 ML CI/CD 差异、CI 安全网、模型升级后 Prompt 瘦身、异步监控 vs 同步 Guardrails、Judge Drift 与改进飞轮 | 分层 CI 测试金字塔与 GitHub Actions 蓝图、Shadow/Canary 发布、**OOC（线上线下相关性）** 与 **CUPED** 方差缩减、漂移哨兵机制 | 已上线 |
-| [09 · 人工评审 UI 与 Trace EDA 篇](#/evals-book/human-review-interfaces-and-trace-eda) | **Part IV (Ch 10–11)** | Nielsen 十原则迁移、**EvalGen** 标准漂移与 **DocWrangler**、三类抽样、定制 UI 演进、Embedding 聚类与 AI Coding 辅助分析 | `UMAP + HDBSCAN + Fisher 精确检验 + BH-FDR` 防聚类幻觉（Apophenia）流水线、主动学习采样函数与零依赖本地评审台架构 | 已上线 |
-| [10 · 系统化优化篇：三档阶梯与模型级联](#/evals-book/improving-agents-accuracy-cost-cascades) | **Part IV (Ch 12)** | 准确率低/中/高投入阶梯、Token 瘦身、**KV Cache 前缀复用**、蒸馏、**Model & Task Cascades**（Logprobs/Verbalized + 离线校准）与 Routing | 级联期望成本/延迟解析模型与 Pareto 扫描代码、自动 Prompt 优化（DSPy/MIPROv2/GEPA）、评测闭环向后训练（SFT/DPO/RLVR/RaR）转化 | 已上线 |
+| 篇目 | 对应原书章节 | 原书核心脉络与关键产物 | 本专题深度与广度拓展增量 |
+| :--- | :--- | :--- | :--- |
+| [01 · 基石篇：三大鸿沟、生命周期与评测设定](#/evals-book/foundations-three-gulfs-and-setups) | **Part I (Ch 1–2)** | Air Canada 判例、评测 vs 监控 vs 护栏、Three Gulfs、Analyze–Measure–Improve、Agent 五大组件与 ReAct、Prompt 七要素、绝对/对比评测 | EDD（评测驱动开发）与 Executable PRD、Spec Engineering 形式化分层、静态榜单污染与饱和失效机理 |
+| [02 · 错误分析篇：扎根理论与编码分类法](#/evals-book/error-analysis-open-axial-coding) | **Part II (Ch 3)** | 扎根理论迁移、`Trace/Span` 术语、维度元组合成、Open Coding 与 Axial Coding 互斥分类法、二元失败矩阵与首因归因 | 组合测试（$t$-way / Pairwise 正交覆盖）防元组爆炸、Python 失败 Pareto 与共现矩阵生成器、根因 vs 症状归因树 |
+| [03 · 协作评测篇：一致性指标与对齐治理](#/evals-book/collaborative-eval-iaa-and-alignment) | **Part II (Ch 4)** | 独裁专家 vs 团队协作、百分比一致性陷阱、Cohen's $\kappa$ 与 Krippendorff's $\alpha$、Trace #23 对齐会议 SOP、锚点集与反合成合谋 | $\kappa$ 的**患病率与偏倚悖论**（Prevalence/Bias Paradox）推导、**Gwet's AC1**、**Dawid–Skene** 隐真值 EM 模型与完整 IAA Python 模块 |
+| [04 · 自动评测器篇：LLM-as-Judge 与统计校正](#/evals-book/automated-evaluators-and-bias-correction) | **Part III (Ch 5)** | 参考/无参考指标、规则 vs Judge 选型、三集划分、Rogan–Gladen（1978）偏差校正、`judgy` Bootstrap 与 TPR/TNR 敏感度分析 | 全概率公式严谨推导、**联合双层 Bootstrap**（修正有限样本 $m$ 方差低估）与 Delta 法解析方差、与 **PPI/MultiPPI** 对比及位置/冗长偏见抑制 |
+| [05 · 多轮对话评测篇：三层粒度与用户模拟](#/evals-book/multi-turn-conversation-eval) | **Part III (Ch 6)** | Session / Turn / Coherence & Memory 三层评测、记忆四维（存储/检索/更新/过期）、前缀回放、User Simulator 与扰动测试 | 用户模拟器四大失效模式（奉承/早降/提示泄露/OOD）、可运行前缀回放与模拟框架、Lost-in-Conversation 与 `LoCoMo/LongMemEval` 基准 |
+| [06 · RAG 评测篇：合成 QA、排序指标与分块](#/evals-book/rag-evaluation-retrieval-and-generation) | **Part III (Ch 7)** | 两阶段检索、困难合成 QA（多跳/改写/否定/不可答）与过滤、`P@k/R@k/MRR/DCG/NDCG`、Chunking 网格调优、幻觉/遗漏/误解解耦 | `2×2` 检索×生成诊断矩阵、完整可运行检索评测与网格搜索 Python 引擎、`Hybrid+RRF`、Contextual Retrieval 与 Agentic RAG 评测 |
+| [07 · 工具与复杂 Agent 篇：热力图与安全](#/evals-book/tool-use-agents-and-adversarial-eval) | **Part III (Ch 8)** | 代理自主性谱系、选工具/生参数/执行/消化四阶段评测、**Transition Failure Heatmap**、图像/长文/PDF 复杂输入与对抗安全 | 可运行状态转移失败热力图 Python 构造器、MCP 工具规模衰减曲线与 Tool UX、沙箱终态断言（State Assertion）与间接注入/投毒攻防 |
+| [08 · CI/CD 与飞轮篇：回归门禁与线上监控](#/evals-book/cicd-monitoring-and-flywheel) | **Part IV (Ch 9)** | LLM vs 传统 ML CI/CD 差异、CI 安全网、模型升级后 Prompt 瘦身、异步监控 vs 同步 Guardrails、Judge Drift 与改进飞轮 | 分层 CI 测试金字塔与 GitHub Actions 蓝图、Shadow/Canary 发布、**OOC（线上线下相关性）** 与 **CUPED** 方差缩减、漂移哨兵机制 |
+| [09 · 人工评审 UI 与 Trace EDA 篇](#/evals-book/human-review-interfaces-and-trace-eda) | **Part IV (Ch 10–11)** | Nielsen 十原则迁移、**EvalGen** 标准漂移与 **DocWrangler**、三类抽样、定制 UI 演进、Embedding 聚类与 AI Coding 辅助分析 | `UMAP + HDBSCAN + Fisher 精确检验 + BH-FDR` 防聚类幻觉（Apophenia）流水线、主动学习采样函数与零依赖本地评审台架构 |
+| [10 · 系统化优化篇：三档阶梯与模型级联](#/evals-book/improving-agents-accuracy-cost-cascades) | **Part IV (Ch 12)** | 准确率低/中/高投入阶梯、Token 瘦身、**KV Cache 前缀复用**、蒸馏、**Model & Task Cascades**（Logprobs/Verbalized + 离线校准）与 Routing | 级联期望成本/延迟解析模型与 Pareto 扫描代码、自动 Prompt 优化（DSPy/MIPROv2/GEPA）、评测闭环向后训练（SFT/DPO/RLVR/RaR）转化 |
 
 ---
 
