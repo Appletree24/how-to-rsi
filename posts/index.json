@@ -212,6 +212,59 @@
       ]
     },
     {
+      "id": "evalways",
+      "name": "EvalWays · 全模态与 Agent 评测方法论全景",
+      "desc": "覆盖模型前置原理与综合入门、评测科学性与 LLM-as-Judge、业务适配与线上数据回流、可信与幻觉治理、Agent/AI4SE/客服专项，以及视频/图像/语音/音乐/世界模型全模态的 15 专题评测方法论全景精解。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "foundations-and-getting-started",
+          "title": "01 · 基石篇：模型原理前置与大模型评测入门全景",
+          "blurb": "Transformer/Agent/MLLM 底层机制与评测难点映射、目标界定四维坐标系、What–Where–How 方法论全景、IRT 校准与四层归因排查清单。"
+        },
+        {
+          "slug": "evaluation-science-and-judge",
+          "title": "02 · 科学性篇：统计可信度、降本效率与 LLM-as-Judge 体系",
+          "blurb": "temperature=0 非确定性根因、ICC 与功效重复次数公式、MultiPPI 校准与置信序列早停、Prompt/SFT 裁判路线、四大偏差抑制与 Meta-Eval。"
+        },
+        {
+          "slug": "general-to-business-and-data-flywheel",
+          "title": "03 · 工程闭环篇：从通用评测到业务适配与线上数据回流",
+          "blurb": "通用指标失灵机理、需求/标准/口径三步适配与四级评测资产沉淀；线上日志靶向选样、轨迹防泄露清洗、SMART 采样与沙盒环境重建。"
+        },
+        {
+          "slug": "trustworthiness-hallucination-and-reliability",
+          "title": "04 · 可信性篇：大模型幻觉机理、人类偏好陷阱与可靠性评测",
+          "blurb": "五类幻觉谱系、三大成因与 FactScore/SelfCheckGPT/CoVe；“人类喜欢≠可靠”机理与迎合（Sycophancy）五大评测范式及缓解平衡。"
+        },
+        {
+          "slug": "agent-harness-memory-and-long-horizon",
+          "title": "05 · Agent 评测篇：方法论全景、Harness/记忆外延与长程真实工作",
+          "blurb": "结果/过程/风控三维空间、Harness 载体与基础设施噪声、记忆改写行动与六类投毒、长程异步并发与身份权限、DIVERT/DoVer 分支干预回放。"
+        },
+        {
+          "slug": "ai4se-and-customer-service",
+          "title": "06 · 垂类应用篇：AI4SE 软件工程与智能客服评测体系",
+          "blurb": "AI4SE 八环节研发图谱、ODC 缺陷与连续开发三基准（Dialogue-SWEBench/PatchDiff/SlopCodeBench）；智能客服全双工语音、情绪合规与置信度闭环。"
+        },
+        {
+          "slug": "video-multimodal-understanding-gen-and-sampling",
+          "title": "07 · 视频评测篇：多模态演进、理解/生成方法论与时间证据采样",
+          "blurb": "I3D 至 VABench 八大演进里程碑、L1–L4 视频理解防捷径与三类 Judge、VBench-2.0/VideoScore2 生成五级路径、四类时间证据与抽帧策略自验证。"
+        },
+        {
+          "slug": "image-voice-and-music-multimodal",
+          "title": "08 · 视听叙事篇：连续视觉叙事、语音交互 L1–L3 与音乐生成评测",
+          "blurb": "连续视觉叙事六大支柱（OCCM/STG/阅读节奏）、语音交互 L1–L3 分级与全双工时机（TurnBench）、音乐理解/局部编辑/人机共创与 TuneJury/MusicRL。"
+        },
+        {
+          "slug": "world-model-evaluation",
+          "title": "09 · 世界模型篇：从“纸上谈兵”到物理交互与四层评测框架",
+          "blurb": "世界模型 vs LLM vs 视频生成技术边界、3D/实时交互/具身智驾三大路线与 VLA、L1–L4 四层递进框架、六大基准域及工程汇报四条铁律。"
+        }
+      ]
+    },
+    {
       "id": "training",
       "name": "大模型训练 · 数据合成、预训练与后训练",
       "desc": "贯通 Pre-training 基础架构、多阶段数据合成工厂、SFT 数据工程与配比、以及 GRPO / Online DPO / On-policy 蒸馏等后训练深度实践。",
