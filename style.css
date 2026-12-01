@@ -1,4 +1,4 @@
-/* Field Notes on AI — paper, ink, one vermilion accent.
+/* 窥天录 · Celestial Log — paper, ink, one vermilion accent.
    Editorial layout: centered nameplate, ruled columns, docs-style reading page. */
 
 :root {
@@ -113,12 +113,21 @@ img { max-width: 100%; height: auto; }
 .head-in { position: relative; display: flex; align-items: center; gap: 8px; height: var(--head); }
 [hidden] { display: none !important; }
 
-.brand { margin-right: auto; text-decoration: none; color: var(--ink); }
+.brand {
+  margin-right: auto; text-decoration: none; color: var(--ink);
+  display: inline-flex; align-items: baseline; gap: 10px;
+}
 .brand-name {
   font-family: var(--display); font-size: 1.4rem; line-height: 1;
   letter-spacing: -0.01em; white-space: nowrap;
 }
 .brand-name em { color: var(--acc); }
+.brand-cn {
+  font-family: var(--serif); font-size: 0.82rem; font-weight: 500;
+  line-height: 1; letter-spacing: 0.14em; color: var(--ink-2);
+  padding-left: 10px; border-left: 1px solid var(--line);
+  white-space: nowrap;
+}
 
 .nav { display: flex; gap: 4px; margin-right: 8px; }
 .nav a {

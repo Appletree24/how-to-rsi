@@ -1,4 +1,4 @@
-# Field Notes on AI
+# Celestial Log
 
 ## 2026.11.21
 

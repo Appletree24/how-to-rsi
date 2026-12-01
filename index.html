@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Field Notes on AI</title>
-<meta name="description" content="Field notes on AI: mechanisms, evaluation, experiments and ideas.">
+<title>窥天录 · Celestial Log</title>
+<meta name="description" content="窥天录 · Celestial Log — mechanisms, evaluation, experiments and ideas.">
 <meta name="theme-color" content="#f3efe6">
 <script>
 (function () {
@@ -25,8 +25,9 @@
 <div id="progress"></div>
 <header class="site-head" id="head">
   <div class="wrap head-in">
-    <a class="brand" href="#/" aria-label="Field Notes on AI — home">
-      <span class="brand-name">Field Notes <em>on</em> AI</span>
+    <a class="brand" href="#/" aria-label="窥天录 · Celestial Log — home">
+      <span class="brand-name">Celestial <em>Log</em></span>
+      <span class="brand-cn" aria-hidden="true">窥天录</span>
     </a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
     <label class="search" id="search">
@@ -70,11 +71,11 @@
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-top">
-      <span>Field Notes on AI</span>
+      <span>窥天录 · Celestial Log</span>
       <nav id="foot-nav" aria-label="Footer"></nav>
       <button type="button" id="to-top">Back to top ↑</button>
     </div>
-    <div class="foot-mark" aria-hidden="true">Field <em>Notes</em></div>
+    <div class="foot-mark" aria-hidden="true">Celestial <em>Log</em></div>
   </div>
 </footer>
 
@@ -83,7 +84,7 @@
 <script src="vendor/purify.min.js"></script>
 <script>
 (function () {
-  var SITE = 'Field Notes on AI';
+  var SITE = '窥天录 · Celestial Log';
   var $ = function (id) { return document.getElementById(id); };
   var root = document.documentElement;
   var content = $('content'), side = $('side'), tocEl = $('toc');
@@ -714,11 +715,14 @@
     return '<div class="sec-head"><b>' + title + '</b><span>' + aside + '</span></div>';
   }
 
-  // nameplate: small connecting words are set in accent italic
+  // nameplate: small connecting words (or the final word if none) are set in accent italic
   function mastHtml(title) {
     var small = /^(on|of|in|for|and|the|to|a|an|at|by)$/i;
-    return '<span>' + title.split(/\s+/).map(function (w) {
-      return small.test(w) ? '<em>' + esc(w) + '</em>' : esc(w);
+    var words = title.trim().split(/\s+/);
+    var hasSmall = words.some(function (w) { return small.test(w); });
+    return '<span>' + words.map(function (w, i) {
+      var accent = hasSmall ? small.test(w) : (words.length > 1 && i === words.length - 1);
+      return accent ? '<em>' + esc(w) + '</em>' : esc(w);
     }).join(' ') + '</span>';
   }
 
@@ -1062,9 +1066,9 @@
           setContent(
             '<section class="hero">' +
               '<div class="hero-top"><span>' + plural(top.length, 'section') + '</span>' +
-                '<span><i></i>Field Notes</span><span>' + plural(notes, 'note') + '</span></div>' +
+                '<span><i></i>窥天录 · Celestial Log</span><span>' + plural(notes, 'note') + '</span></div>' +
               '<div class="hero-grid"><div class="hero-main">' +
-                '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : SITE) + '</h1>' +
+                '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : 'Celestial Log') + '</h1>' +
                 (doc.hasBody ? '<div class="note">' + doc.el.innerHTML + '</div>' : '') +
                 '<dl class="stats">' +
                   '<div><dt>' + pad(top.length) + '</dt><dd>' + (top.length === 1 ? 'section' : 'sections') + '</dd></div>' +
