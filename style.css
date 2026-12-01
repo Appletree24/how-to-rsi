@@ -216,9 +216,11 @@ body.drawer-open .menu-btn span:last-child { transform: translateY(-3.25px) rota
 
 /* ---------- layout ---------- */
 .layout {
+  --rail-gap: clamp(28px, 3.5vw, 64px);
+  --closed-rail-margin: calc(0px - var(--rail) - var(--rail-gap));
   flex: 1;
   display: flex;
-  column-gap: clamp(28px, 3.5vw, 64px);
+  column-gap: var(--rail-gap);
 }
 .page { flex: 1; min-width: 0; padding: clamp(36px, 4.5vw, 68px) 0 clamp(72px, 9vw, 128px); }
 #content { max-width: var(--measure); margin: 0 auto; }
@@ -1016,13 +1018,25 @@ body.modal-open { overflow: hidden; }
 
 /* ---------- responsive ---------- */
 @media (min-width: 900px) {
+  :is(.is-post, .is-module) .layout {
+    --rail-motion: 320ms var(--ease);
+    overflow-x: clip;
+  }
+  .side, .toc {
+    transition: margin var(--rail-motion, 0s), opacity var(--rail-motion, 0s), visibility var(--rail-motion, 0s);
+  }
+  #content { transition: max-width var(--rail-motion, 0s); }
+  .rail-toggle::before { transition: transform var(--rail-motion, 0s); }
   :is(.is-post, .is-module) .toggle-side { display: grid; }
-  body.side-collapsed .side { display: none; }
+  body.side-collapsed .side, body.toc-collapsed .toc {
+    opacity: 0; visibility: hidden; pointer-events: none;
+  }
+  body.side-collapsed .side { margin-left: var(--closed-rail-margin); }
   body.side-collapsed .page { --measure: 72rem; }
 }
 @media (min-width: 1200px) {
   .toc:not(:empty) + .toggle-toc { display: grid; }
-  body.toc-collapsed .toc { display: none; }
+  body.toc-collapsed .toc { margin-right: var(--closed-rail-margin); }
   body.toc-collapsed .page { --measure: 72rem; }
 }
 @media (max-width: 1199px) {

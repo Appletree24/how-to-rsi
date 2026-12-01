@@ -1168,6 +1168,9 @@
     var saved = false;
     try { saved = localStorage.getItem(key) === 'true'; } catch (e) {}
     setCollapsed(saved);
+    $(panel).addEventListener('transitionend', function (e) {
+      if (e.target === this && (e.propertyName === 'margin-left' || e.propertyName === 'margin-right')) onScroll();
+    });
     button.addEventListener('click', function () {
       var collapsed = button.getAttribute('aria-expanded') === 'true';
       setCollapsed(collapsed);
