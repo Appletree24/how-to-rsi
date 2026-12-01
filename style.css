@@ -393,12 +393,11 @@ body.is-home .side, body.is-home .toc { display: none; }
   text-wrap: balance;
 }
 .ed-head h2 a {
-  text-decoration: underline solid transparent 0.04em;
-  text-underline-position: under;
-  text-underline-offset: 0.08em;
-  transition: text-decoration-color 0.2s ease;
+  text-decoration: none;
+  background: linear-gradient(var(--acc), var(--acc)) 0 100% / 0 3px no-repeat;
+  transition: background-size 0.45s var(--ease);
 }
-.ed-head h2 a:hover { text-decoration-color: var(--acc); }
+.ed-head h2 a:hover { background-size: 100% 3px; }
 .ed-head p { margin: 0; max-width: 30rem; font-size: 1.02rem; color: var(--ink-2); }
 .ed-head .col-more { display: inline-block; padding-top: 1.6rem; }
 
