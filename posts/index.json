@@ -154,6 +154,64 @@
       ]
     },
     {
+      "id": "evals-book",
+      "name": "Evals 精读 · 《Evals for AI Engineers》系统深解与工程拓展",
+      "desc": "基于 Shreya Shankar & Hamel Husain（O'Reilly, 2026）全书十二章的深度精读、数学推导、可运行代码与前沿广度拓展：贯通 Three Gulfs 与 Analyze–Measure–Improve 全生命周期。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "foundations-three-gulfs-and-setups",
+          "title": "01 · 基石篇：三大鸿沟、评测生命周期与 Agent 评测设定（Ch 1–2）",
+          "blurb": "Air Canada 幻觉判例、Three Gulfs（理解/规范/泛化鸿沟）、Analyze–Measure–Improve 闭环、Agent 五大组件、Prompt 七要素与绝对/对比评测范式，拓展至 EDD 与 Spec 工程。"
+        },
+        {
+          "slug": "error-analysis-open-axial-coding",
+          "title": "02 · 错误分析篇：扎根理论、维度元组、开放编码与主轴编码（Ch 3）",
+          "blurb": "冷启动维度元组生成、Open Coding 与 Axial Coding 构建互斥失败分类法、二元失败矩阵与首因归因，拓展至组合测试覆盖与长尾根因树。"
+        },
+        {
+          "slug": "collaborative-eval-iaa-and-alignment",
+          "title": "03 · 协作评测篇：标注一致性（κ / α）、对齐会议与防漂移治理（Ch 4）",
+          "blurb": "独裁专家 vs 多人协作、百分比一致性陷阱、Cohen's κ / Krippendorff's α 推导与代码、对齐会议 SOP、锚点集防漂移与反合成合谋，拓展至 Gwet's AC1 与 Dawid–Skene。"
+        },
+        {
+          "slug": "automated-evaluators-and-bias-correction",
+          "title": "04 · 自动评测器篇：LLM-as-Judge 校准与有偏裁判统计校正（Ch 5）",
+          "blurb": "参考/无参考指标、规则 vs Judge 选型、三集划分、Rogan–Gladen 偏差校正与 judgy Bootstrap 置信区间、群组指标，拓展至联合双层 Bootstrap、Delta 法与 PPI/MultiPPI。"
+        },
+        {
+          "slug": "multi-turn-conversation-eval",
+          "title": "05 · 多轮对话评测篇：三层粒度、记忆四维、前缀回放与用户模拟器（Ch 6）",
+          "blurb": "会话级/轮次级/连贯性与记忆四维（存储/检索/更新/过期）、前缀回放隔障、User Simulator 人设与终止条件、轮次分层与扰动测试，拓展至长程遗忘与 LoCoMo/LongMemEval。"
+        },
+        {
+          "slug": "rag-evaluation-retrieval-and-generation",
+          "title": "06 · RAG 评测篇：合成 QA、检索排序指标、分块网格与生成忠实度（Ch 7）",
+          "blurb": "两阶段检索、困难合成 QA 生成与过滤、P@k/R@k/MRR/DCG/NDCG 数学与代码、Chunk Size×Overlap 网格优化、幻觉/遗漏/误解解耦，拓展至 Hybrid+RRF、Contextual Retrieval 与 Agentic RAG。"
+        },
+        {
+          "slug": "tool-use-agents-and-adversarial-eval",
+          "title": "07 · 工具与复杂 Agent 篇：四阶段拆解、状态转移失败热力图与对抗安全（Ch 8）",
+          "blurb": "代理谱系、选工具→生参数→执行→消化四阶段评测、Transition Failure Heatmap 定位瓶颈、图像/长文/PDF 复杂输入与对抗安全，拓展至 MCP 规模衰减与沙箱取证。"
+        },
+        {
+          "slug": "cicd-monitoring-and-flywheel",
+          "title": "08 · CI/CD 与飞轮篇：回归安全网、线上监控、护栏与持续演进（Ch 9）",
+          "blurb": "LLM 与传统 ML CI/CD 差异、黄金集门禁、模型升级后精简过期 Prompt、异步采样评测 vs 同步 Guardrails、Judge Drift 与改进飞轮，拓展至 Shadow/Canary 与 OOC/CUPED。"
+        },
+        {
+          "slug": "human-review-interfaces-and-trace-eda",
+          "title": "09 · 人工评审与 Trace 探索篇：定制 UI、EvalGen/DocWrangler 与聚类分析（Ch 10–11）",
+          "blurb": "Nielsen 可用性原则迁移、EvalGen 标准漂移与 DocWrangler 案例、随机/不确定性/失败驱动抽样、Trace 聚类/语义检索与 AI Coding 辅助分析，拓展至 UMAP+HDBSCAN 与防聚类幻觉。"
+        },
+        {
+          "slug": "improving-agents-accuracy-cost-cascades",
+          "title": "10 · 系统化优化篇：准确率三档阶梯、KV 缓存复用与模型级联（Ch 12）",
+          "blurb": "低/中/高投入准确率优化阶梯、Token 压缩与 YAML、KV Cache 前缀复用、蒸馏、Model Cascades（Oracle/Proxy、Logprobs vs Verbalized、离线校准代码）与 Routing 决策矩阵，拓展至 DSPy/GEPA、FrugalGPT/RouteLLM 与后训练衔接。"
+        }
+      ]
+    },
+    {
       "id": "training",
       "name": "大模型训练 · 数据合成、预训练与后训练",
       "desc": "贯通 Pre-training 基础架构、多阶段数据合成工厂、SFT 数据工程与配比、以及 GRPO / Online DPO / On-policy 蒸馏等后训练深度实践。",
@@ -261,6 +319,24 @@
           "slug": "pi",
           "title": "拆解 Pi：一个极简 Coding Harness 的工程取舍",
           "blurb": "不内置子 Agent、Plan Mode 和向量记忆，Pi 把复杂度押在了哪？先从记忆系统拆起。"
+        }
+      ]
+    },
+    {
+      "id": "agentic-eng",
+      "name": "Agentic · 人机协同、评审基建与认知治理",
+      "desc": "当 AI 接管 90% 的代码生成后，工程组织如何重构 Code Review 闭环，个体又如何在顺滑的 Agent 工作流中守住批判性思维与问责边界。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "claude-code-review-at-scale",
+          "title": "当 AI 写出 90% 的代码：Claude Code 团队的规模化 Code Review 工程体系",
+          "blurb": "基于 Addy Osmani 与 Anthropic 团队实战：双边人工成本、6+1 纵深防御、CLAUDE.md/REVIEW.md 规范、事故即 Eval 与 50 轮死循环收敛治理。"
+        },
+        {
+          "slug": "critical-thinking-with-agents",
+          "title": "当 Agent 接管执行后，如何守住人类的批判性思维与问责边界",
+          "blurb": "基于 Addy Osmani 长文精解：认知卸载→推诿→投降光谱、四大隐性债务、验证投降与绿灯幻觉、双向放大 Prompt、品味复利与监督悖论。"
         }
       ]
     },
