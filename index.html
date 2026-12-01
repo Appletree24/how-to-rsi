@@ -1088,7 +1088,7 @@
       if (!mod) throw new Error('no module');
 
       // section page
-      if (!slug) {
+      if (!slug || slug + '.md' === mod.overview) {
         var overview = mod.overview ? fetchMd('posts/' + mod.id + '/' + mod.overview) : Promise.resolve('');
         return overview.then(function (md) {
           var doc = parse(md);
