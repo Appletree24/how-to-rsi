@@ -389,15 +389,16 @@ body.is-home .side, body.is-home .toc { display: none; }
 .ed-head h2 {
   margin: 1rem 0 0.9rem;
   font-family: var(--serif); font-weight: 800;
-  font-size: clamp(2rem, 4.2vw, 3.9rem); line-height: 1.1; letter-spacing: -0.02em;
+  font-size: clamp(2rem, 4.2vw, 3.9rem); line-height: 1.4; letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .ed-head h2 a {
-  text-decoration: none;
-  background: linear-gradient(var(--acc), var(--acc)) 0 100% / 0 3px no-repeat;
-  transition: background-size 0.45s var(--ease);
+  text-decoration: underline solid transparent 0.04em;
+  text-underline-position: under;
+  text-underline-offset: 0.08em;
+  transition: text-decoration-color 0.2s ease;
 }
-.ed-head h2 a:hover { background-size: 100% 3px; }
+.ed-head h2 a:hover { text-decoration-color: var(--acc); }
 .ed-head p { margin: 0; max-width: 30rem; font-size: 1.02rem; color: var(--ink-2); }
 .ed-head .col-more { display: inline-block; padding-top: 1.6rem; }
 
