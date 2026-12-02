@@ -19,13 +19,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+SC:wght@400..900&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..900;1,8..60,400..900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/style.css">
 </head>
 <body>
 <div id="progress"></div>
 <header class="site-head" id="head">
   <div class="wrap head-in">
-    <a class="brand" href="#/" aria-label="窥天录 · Celestial Log — home">
+    <a class="brand" href="/" aria-label="窥天录 · Celestial Log — home">
       <span class="brand-name">Celestial <em>Log</em></span>
       <span class="brand-cn" aria-hidden="true">窥天录</span>
     </a>
@@ -81,9 +81,9 @@
   </div>
 </footer>
 
-<script src="vendor/marked.min.js"></script>
-<script src="vendor/highlight.min.js"></script>
-<script src="vendor/purify.min.js"></script>
+<script src="/vendor/marked.min.js"></script>
+<script src="/vendor/highlight.min.js"></script>
+<script src="/vendor/purify.min.js"></script>
 <script>
 (function () {
   var SITE = '窥天录 · Celestial Log';
@@ -182,8 +182,8 @@
   function loadKatex() {
     if (!katexReady) {
       katexReady = Promise.all([
-        loadAsset('link', { rel: 'stylesheet', href: 'vendor/katex/katex.min.css' }),
-        loadAsset('script', { src: 'vendor/katex/katex.min.js' })
+        loadAsset('link', { rel: 'stylesheet', href: '/vendor/katex/katex.min.css' }),
+        loadAsset('script', { src: '/vendor/katex/katex.min.js' })
       ]);
     }
     return katexReady;
@@ -692,7 +692,7 @@
   }
   function getManifest() {
     if (manifest) return Promise.resolve(manifest);
-    return fetchText('posts/index.json').then(function (t) {
+    return fetchText('/posts/index.json').then(function (t) {
       manifest = JSON.parse(t);
       return manifest;
     });
@@ -735,7 +735,7 @@
       var list = '';
       if (steps.length) {
         list = '<ul class="col-list">' + steps.slice(0, 5).map(function (s) {
-          return '<li><a href="#/' + m.id + '/' + s.slug + '">' +
+          return '<li><a href="/' + m.id + '/' + s.slug + '">' +
             '<span class="t">' + esc(s.title) + '</span><span class="a">→</span>' +
             (s.blurb ? '<span class="b">' + esc(s.blurb) + '</span>' : '') +
           '</a></li>';
@@ -744,9 +744,9 @@
       return '<section class="col">' +
         '<div class="col-top"><span class="col-num">' + pad(i + 1) + '</span>' +
           '<span>' + (steps.length ? plural(steps.length, 'note') : 'Topic') + '</span></div>' +
-        '<h2 class="col-name"><a href="#/' + m.id + '">' + esc(m.name) + '</a></h2>' +
+        '<h2 class="col-name"><a href="/' + m.id + '">' + esc(m.name) + '</a></h2>' +
         '<p class="col-desc">' + esc(m.desc) + '</p>' + list +
-        '<a class="col-more" href="#/' + m.id + '">' +
+        '<a class="col-more" href="/' + m.id + '">' +
           (steps.length > 5 ? 'All ' + steps.length + ' notes' : 'Open') + ' →</a>' +
       '</section>';
     }).join('') + '</div></div>';
@@ -758,7 +758,7 @@
     return '<nav class="ed-index" id="index" aria-label="In this edition">' +
       '<div class="ed-index-label"><span>In this edition</span><span>' + pad(mods.length) + '</span></div>' +
       mods.map(function (m, i) {
-        return '<a href="#/#sec-' + m.id + '"><span class="n">' + pad(i + 1) + '</span>' +
+        return '<a href="/#sec-' + m.id + '"><span class="n">' + pad(i + 1) + '</span>' +
           '<span class="t">' + esc(m.name) + '</span><span class="a">↓</span></a>';
       }).join('') + '</nav>';
   }
@@ -766,11 +766,11 @@
   function edItems(data, m) {
     if (m.steps && m.steps.length) {
       return m.steps.map(function (s) {
-        return { href: '#/' + m.id + '/' + s.slug, title: s.title, blurb: s.blurb, go: 'Read note' };
+        return { href: '/' + m.id + '/' + s.slug, title: s.title, blurb: s.blurb, go: 'Read note' };
       });
     }
     return childrenOf(data, m).map(function (c) {
-      return { href: '#/' + c.id, title: c.name, blurb: c.desc, go: 'Open topic' };
+      return { href: '/' + c.id, title: c.name, blurb: c.desc, go: 'Open topic' };
     });
   }
 
@@ -780,9 +780,9 @@
     return '<section class="ed" id="sec-' + m.id + '">' +
       '<header class="ed-head">' +
         '<div class="ed-num"><b>' + pad(i + 1) + '</b> / ' + pad(total) + '</div>' +
-        '<h2><a href="#/' + m.id + '">' + esc(m.name) + '</a></h2>' +
+        '<h2><a href="/' + m.id + '">' + esc(m.name) + '</a></h2>' +
         '<p>' + esc(m.desc) + '</p>' +
-        '<a class="col-more" href="#/' + m.id + '">' + plural(items.length, 'note') + ' · Open section →</a>' +
+        '<a class="col-more" href="/' + m.id + '">' + plural(items.length, 'note') + ' · Open section →</a>' +
       '</header>' +
       '<div class="ed-items">' + items.map(function (it, j) {
         var hay = (m.name + ' ' + it.title + ' ' + (it.blurb || '')).toLowerCase();
@@ -793,7 +793,7 @@
           '<span class="ed-item-go">' + it.go + ' <i>→</i></span>' +
         '</a>';
       }).join('') + '</div>' +
-      '<a class="ed-back" href="#/#index">↑ Back to navigation</a>' +
+      '<a class="ed-back" href="/#index">↑ Back to navigation</a>' +
     '</section>';
   }
 
@@ -827,7 +827,7 @@
 
   function stepRows(mod) {
     return '<div class="idx">' + mod.steps.map(function (s, i) {
-      return '<a class="idx-row" href="#/' + mod.id + '/' + s.slug + '">' +
+      return '<a class="idx-row" href="/' + mod.id + '/' + s.slug + '">' +
         '<span class="idx-num">' + pad(i + 1) + '</span>' +
         '<div class="idx-main">' +
           '<span class="idx-name">' + esc(s.title) + '</span>' +
@@ -843,10 +843,10 @@
     if (!prev && !next) return '';
     var out = '<nav class="step-nav" aria-label="Previous / next">';
     out += prev
-      ? '<a class="step-link prev" href="#/' + mod.id + '/' + prev.slug + '"><small>← Previous</small><span>' + esc(prev.title) + '</span></a>'
+      ? '<a class="step-link prev" href="/' + mod.id + '/' + prev.slug + '"><small>← Previous</small><span>' + esc(prev.title) + '</span></a>'
       : '<span></span>';
     out += next
-      ? '<a class="step-link next" href="#/' + mod.id + '/' + next.slug + '"><small>Next →</small><span>' + esc(next.title) + '</span></a>'
+      ? '<a class="step-link next" href="/' + mod.id + '/' + next.slug + '"><small>Next →</small><span>' + esc(next.title) + '</span></a>'
       : '<span></span>';
     return out + '</nav>';
   }
@@ -935,6 +935,10 @@
       w.appendChild(t);
     });
 
+    content.querySelectorAll('.prose a[href^="#/"]').forEach(function (a) {
+      a.setAttribute('href', toCleanHref(a.getAttribute('href')));
+    });
+
     content.querySelectorAll('.prose a[href]').forEach(function (a) {
       var href = a.getAttribute('href');
       if (/^https?:\/\//i.test(href) && a.host !== location.host) {
@@ -942,7 +946,7 @@
       }
     });
 
-    var base = '#/' + (currentPath || '');
+    var base = routeUrl(currentPath);
     content.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(function (h) {
       var a = document.createElement('a');
       a.className = 'h-anchor'; a.href = base + '#' + h.id;
@@ -980,7 +984,7 @@
     var top = topModules(data);
     var isOn = function (m) { return modId === m.id || (modId && modId.indexOf(m.id + '/') === 0); };
     var navHtml = top.map(function (m) {
-      return '<a' + (isOn(m) ? ' class="on"' : '') + ' href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
+      return '<a' + (isOn(m) ? ' class="on"' : '') + ' href="/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
     }).join('');
     var nav = $('nav');
     nav.innerHTML = navHtml;
@@ -989,12 +993,12 @@
       activeLink.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }
     $('foot-nav').innerHTML = top.map(function (m) {
-      return '<a href="#/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
+      return '<a href="/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
     }).join('');
 
     var out = '<div class="side-group"><div class="side-label">Sections</div>';
     top.forEach(function (m) {
-      out += '<a class="side-item' + (isOn(m) ? ' on' : '') + '" href="#/' + m.id + '">' + esc(m.name) + '</a>';
+      out += '<a class="side-item' + (isOn(m) ? ' on' : '') + '" href="/' + m.id + '">' + esc(m.name) + '</a>';
     });
     out += '</div>';
 
@@ -1002,7 +1006,7 @@
     if (mod && mod.steps && mod.steps.length) {
       out += '<div class="side-group"><div class="side-label">' + esc(mod.name.split(' · ')[0]) + '</div>';
       mod.steps.forEach(function (s, i) {
-        out += '<a class="side-step' + (s.slug === slug ? ' on' : '') + '" href="#/' + mod.id + '/' + s.slug + '">' +
+        out += '<a class="side-step' + (s.slug === slug ? ' on' : '') + '" href="/' + mod.id + '/' + s.slug + '">' +
           '<span class="side-num">' + pad(i + 1) + '</span><span>' + esc(s.title) + '</span></a>';
       });
       out += '</div>';
@@ -1012,14 +1016,14 @@
       if (children.length) {
         out += '<div class="side-group"><div class="side-label">Topics</div>';
         children.forEach(function (c) {
-          out += '<a class="side-item" href="#/' + c.id + '">' + esc(c.name) + '</a>';
+          out += '<a class="side-item" href="/' + c.id + '">' + esc(c.name) + '</a>';
         });
         out += '</div>';
       }
     }
     var ol = '';
     if (modId && outline && outline.length) {
-      ol = outlineHtml(outline, '#/' + modId + (slug ? '/' + slug : ''));
+      ol = outlineHtml(outline, routeUrl(modId + (slug ? '/' + slug : '')));
       out += '<div class="side-group g-outline">' + ol + '</div>';
     }
     side.innerHTML = out;
@@ -1027,22 +1031,74 @@
   }
 
   // ---------- routing ----------
+  function decodeAnchor(s) {
+    if (!s) return null;
+    try { return decodeURIComponent(s); } catch (e) { return s; }
+  }
+  function routeUrl(path, anchor) {
+    var clean = (path || '').replace(/^\/+|\/+$/g, '');
+    return '/' + clean + (anchor ? '#' + anchor : '');
+  }
+  function toCleanHref(rawHref) {
+    if (!rawHref || rawHref.indexOf('#/') !== 0) return rawHref;
+    var rest = rawHref.slice(2);
+    var ai = rest.indexOf('#');
+    var p = ai >= 0 ? rest.slice(0, ai) : rest;
+    var a = ai >= 0 ? rest.slice(ai + 1) : '';
+    return routeUrl(p, a);
+  }
+  function parseLocation() {
+    if (location.hash && location.hash.indexOf('#/') === 0) {
+      var clean = toCleanHref(location.hash);
+      if (history && history.replaceState) {
+        try { history.replaceState(null, '', clean); } catch (e) {}
+      }
+      var hi = clean.indexOf('#');
+      var lp = (hi >= 0 ? clean.slice(0, hi) : clean).replace(/^\/+|\/+$/g, '');
+      var la = hi >= 0 ? decodeAnchor(clean.slice(hi + 1)) : null;
+      return { path: lp, anchor: la };
+    }
+    var p = location.pathname || '/';
+    if (p === '/index.html') {
+      p = '/';
+      if (history && history.replaceState) {
+        try { history.replaceState(null, '', '/' + (location.hash || '')); } catch (e) {}
+      }
+    }
+    p = p.replace(/^\/+|\/+$/g, '');
+    var a = location.hash ? decodeAnchor(location.hash.slice(1)) : null;
+    return { path: p, anchor: a };
+  }
+
   function scrollToAnchor(anchor, smooth) {
-    if (!anchor) { window.scrollTo(0, 0); return; }
+    if (!anchor) { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); return; }
     var el = document.getElementById(anchor);
     if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
   }
 
-  function render() {
-    var raw = (location.hash || '#/').replace(/^#\/?/, '');
-    var anchor = null;
-    var ai = raw.indexOf('#');
-    if (ai >= 0) {
-      anchor = raw.slice(ai + 1); raw = raw.slice(0, ai);
-      try { anchor = decodeURIComponent(anchor); } catch (e) {}
+  function navigate(path, anchor) {
+    var cleanPath = (path || '').replace(/^\/+|\/+$/g, '');
+    var targetUrl = routeUrl(cleanPath, anchor || '');
+    if (cleanPath === currentPath) {
+      if (history && history.pushState && (location.pathname + location.hash) !== targetUrl) {
+        history.pushState(null, '', targetUrl);
+      }
+      scrollToAnchor(anchor, true);
+      return;
     }
-    var path = raw.replace(/\/+$/, '');
-    var parts = path.split('/');
+    if (history && history.pushState) {
+      history.pushState(null, '', targetUrl);
+      render();
+    } else {
+      location.href = targetUrl;
+    }
+  }
+
+  function render() {
+    var loc = parseLocation();
+    var path = loc.path;
+    var anchor = loc.anchor;
+    var parts = path ? path.split('/') : [];
     closeDrawer();
     closeDiagramModal();
 
@@ -1051,20 +1107,24 @@
 
     getManifest().then(function (data) {
       var modId = null, slug = null;
-      if (parts.length === 1) {
+      if (parts.length === 0) {
+        modId = null;
+      } else if (parts.length === 1) {
         modId = parts[0];
       } else if (parts.length === 2) {
         var nested = parts[0] + '/' + parts[1];
         if (findMod(data, nested)) { modId = nested; }
         else { modId = parts[0]; slug = parts[1]; }
-      } else {
+      } else if (parts.length === 3) {
         modId = parts[0] + '/' + parts[1];
         slug = parts[2];
+      } else {
+        throw new Error('no module');
       }
 
       // home
       if (!modId) {
-        return fetchMd('posts/home.md').then(function (md) {
+        return fetchMd('/posts/home.md').then(function (md) {
           var doc = parse(md);
           var top = topModules(data);
           var notes = top.reduce(function (n, m) { return n + (m.steps || []).length; }, 0);
@@ -1096,7 +1156,7 @@
 
       // section page
       if (!slug || slug + '.md' === mod.overview) {
-        var overview = mod.overview ? fetchMd('posts/' + mod.id + '/' + mod.overview) : Promise.resolve('');
+        var overview = mod.overview ? fetchMd('/posts/' + mod.id + '/' + mod.overview) : Promise.resolve('');
         return overview.then(function (md) {
           var doc = parse(md);
           var children = childrenOf(data, mod);
@@ -1106,7 +1166,7 @@
           currentPath = path;
           setContent(
             artHead({
-              back: parent ? '#/' + parent.id : '#/',
+              back: parent ? '/' + parent.id : '/',
               backLabel: parent ? parent.name : SITE,
               kicker: steps.length ? plural(steps.length, 'note') : (children.length ? plural(children.length, 'topic') : ''),
               title: doc.title ? doc.title.html : esc(mod.name),
@@ -1129,12 +1189,12 @@
       }
       if (idx < 0) throw new Error('no step');
       var step = mod.steps[idx];
-      return fetchMd('posts/' + mod.id + '/' + slug + '.md').then(function (md) {
+      return fetchMd('/posts/' + mod.id + '/' + slug + '.md').then(function (md) {
         var doc = parse(md);
         currentPath = path;
         setContent(
           artHead({
-            back: '#/' + mod.id,
+            back: '/' + mod.id,
             backLabel: mod.name,
             kicker: 'No. ' + pad(idx + 1) + ' / ' + pad(mod.steps.length),
             title: doc.title ? doc.title.html : esc(step.title),
@@ -1152,7 +1212,7 @@
       currentPath = null;
       spyHeads = [];
       if (manifest) renderChrome(manifest, null, null);
-      setContent('<div class="missing"><b>404</b><p>Page not found. <a href="#/">Back to home</a></p></div>', 'module');
+      setContent('<div class="missing"><b>404</b><p>Page not found. <a href="/">Back to home</a></p></div>', 'module');
     }).finally(function () {
       if (anchor) setTimeout(function () { scrollToAnchor(anchor, true); }, 80);
       else window.scrollTo(0, 0);
@@ -1220,7 +1280,7 @@
   // search: filters the home page; typing anywhere else jumps home first
   qInput.addEventListener('input', function () {
     applyQuery();
-    if (qInput.value.trim() && !document.body.classList.contains('is-home')) location.hash = '#/';
+    if (qInput.value.trim() && !document.body.classList.contains('is-home')) navigate('', null);
   });
   $('q-clear').addEventListener('click', function () {
     qInput.value = ''; applyQuery(); qInput.focus();
@@ -1234,12 +1294,30 @@
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
     e.preventDefault(); qInput.focus();
   });
-  // re-clicking an in-page link whose hash is already current fires no hashchange
+  // intercept same-origin SPA navigation links so transitions stay client-side
   document.addEventListener('click', function (e) {
-    var a = e.target.closest ? e.target.closest('a[href^="#/#"]') : null;
-    if (a && a.getAttribute('href') === location.hash) {
-      e.preventDefault(); scrollToAnchor(location.hash.slice(3), true);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || a.hasAttribute('download')) return;
+    var target = a.getAttribute('target');
+    if (target && target !== '_self') return;
+    var rawHref = a.getAttribute('href') || '';
+    if (!rawHref || /^(mailto:|tel:|javascript:)/i.test(rawHref)) return;
+    if (rawHref.indexOf('#/') === 0) {
+      rawHref = toCleanHref(rawHref);
+    } else if (rawHref.charAt(0) === '#') {
+      e.preventDefault();
+      navigate(currentPath || '', decodeAnchor(rawHref.slice(1)));
+      return;
     }
+    var url;
+    try { url = new URL(rawHref, location.origin); } catch (err) { return; }
+    if (url.origin !== location.origin) return;
+    if (url.pathname.indexOf('/posts/') === 0 || url.pathname.indexOf('/vendor/') === 0) return;
+    e.preventDefault();
+    var targetPath = url.pathname.replace(/^\/+|\/+$/g, '');
+    var targetAnchor = url.hash ? decodeAnchor(url.hash.slice(1)) : null;
+    navigate(targetPath, targetAnchor);
   });
 
   $('to-top').addEventListener('click', function () {
@@ -1319,6 +1397,7 @@
     if (!dmModal.hidden && dm.fig) dmFit(false);
   });
 
+  window.addEventListener('popstate', render);
   window.addEventListener('hashchange', render);
   render();
 })();
