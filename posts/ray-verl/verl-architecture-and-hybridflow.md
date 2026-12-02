@@ -1,6 +1,6 @@
 # veRL（HybridFlow）源码级架构深潜：混合控制器、引擎抽象、Rollout 与权重同步
 
-> **核心命题**：SFT/DPO 本质上是“单模型在静态数据集上的微调”，而 RLHF / GRPO 则是 **Actor、Rollout、Reference、Critic 与 Reward 五类异构角色之间的分布式协同系统**——每个角色内部又是 FSDP/Megatron/vLLM/SGLang 等 SPMD 并行引擎，阶段切换时还会触发复杂的 many-to-many 数据与权重重分片（Resharding）。**[veRL](https://github.com/volcengine/verl)（HybridFlow，[arXiv:2409.19256](https://arxiv.org/abs/2409.19256)）给出的核心答案是“混合控制器编程模型”**：跨模型控制流与数据依赖用 **Ray Single-Controller** 集中编排，单模型内部算子计算则完全下放给 **Multi-Controller（SPMD）引擎**，在极致易编程性与 SOTA 吞吐之间取得了平衡。**
+> **核心命题**：SFT/DPO 本质上是“单模型在静态数据集上的微调”，而 RLHF / GRPO 则是 **Actor、Rollout、Reference、Critic 与 Reward 五类异构角色之间的分布式协同系统**——每个角色内部又是 FSDP/Megatron/vLLM/SGLang 等 SPMD 并行引擎，阶段切换时还会触发复杂的 many-to-many 数据与权重重分片（Resharding）。**[veRL](https://github.com/volcengine/verl)（HybridFlow，[arXiv:2409.19256](https://arxiv.org/abs/2409.19256)）给出的核心答案是“混合控制器编程模型”**：跨模型控制流与数据依赖用 **Ray Single-Controller** 集中编排，单模型内部算子计算则完全下放给 **Multi-Controller（SPMD）引擎**，在极致易编程性与 SOTA 吞吐之间取得了平衡。
 
 ---
 

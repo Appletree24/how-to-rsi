@@ -120,6 +120,19 @@
       .replace(/^-+|-+$/g, '');
   }
   marked.use({
+    tokenizer: {
+      emStrong: function (src, maskedSrc, prevChar) {
+        if (!src.startsWith('**')) return false;
+        // In Chinese prose a bold phrase can start or end with punctuation
+        // right against a Han character, as in 由**“团队”**决定.
+        // Adjust only the delimiter scan. Marked reads token text from src.
+        var mask = maskedSrc.slice(-src.length).replace(/(?<=[\p{P}\p{S}]\*\*)\p{Script=Han}/gu, function (ch) {
+          return ' '.repeat(ch.length);
+        });
+        var before = /\p{Script=Han}/u.test(prevChar) ? ' ' : prevChar;
+        return marked.Tokenizer.prototype.emStrong.call(this, src, mask, before);
+      }
+    },
     renderer: {
       heading: function (token) {
         var base = slugify(token.text) || 'section';
