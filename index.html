@@ -30,11 +30,17 @@
       <span class="brand-cn" aria-hidden="true">窥天录</span>
     </a>
     <nav class="nav" id="nav" aria-label="Sections"></nav>
-    <label class="search" id="search">
-      <span class="search-ico" aria-hidden="true"></span>
-      <input id="q" type="search" placeholder="Search notes" aria-label="Search notes" autocomplete="off" spellcheck="false">
+    <div class="search" id="search" role="search">
+      <label class="search-field">
+        <span class="search-ico" aria-hidden="true"></span>
+        <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-results" placeholder="Search notes" aria-label="Search notes" autocomplete="off" spellcheck="false">
+      </label>
       <button type="button" id="q-clear" aria-label="Clear search" hidden>Clear</button>
-    </label>
+      <div class="search-popup" id="q-popup" hidden>
+        <div id="q-results" role="listbox" aria-label="Search results"></div>
+        <p id="q-empty" role="status" hidden>No matches found.</p>
+      </div>
+    </div>
     <button class="icon-btn" id="theme" type="button" aria-label="Toggle light / dark theme"><span class="ico-theme"></span></button>
     <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
   </div>
@@ -92,6 +98,8 @@
   var content = $('content'), side = $('side'), tocEl = $('toc');
   var progress = $('progress'), readBar = $('read'), head = $('head');
   var qInput = $('q'), searchEl = $('search');
+  var qResults = $('q-results'), qPopup = $('q-popup'), activeResult = -1;
+  var searchEntries = [];
   var manifest = null;
   var currentPath = null;
   var spyHeads = [], spyCur = null, hasProse = false;
@@ -694,6 +702,8 @@
     if (manifest) return Promise.resolve(manifest);
     return fetchText('/posts/index.json').then(function (t) {
       manifest = JSON.parse(t);
+      searchEntries = buildSearchEntries(manifest);
+      if (document.activeElement === qInput) updateSearch();
       return manifest;
     });
   }
@@ -785,8 +795,7 @@
         '<a class="col-more" href="/' + m.id + '">' + plural(items.length, 'note') + ' · Open section →</a>' +
       '</header>' +
       '<div class="ed-items">' + items.map(function (it, j) {
-        var hay = (m.name + ' ' + it.title + ' ' + (it.blurb || '')).toLowerCase();
-        return '<a class="ed-item" href="' + it.href + '" data-q="' + esc(hay) + '">' +
+        return '<a class="ed-item" href="' + it.href + '">' +
           '<span class="ed-item-n">' + pad(i + 1) + '.' + pad(j + 1) + '</span>' +
           '<h3>' + esc(it.title) + '</h3>' +
           (it.blurb ? '<p>' + esc(it.blurb) + '</p>' : '') +
@@ -797,32 +806,55 @@
     '</section>';
   }
 
-  // live filter over the home page's note cards
-  function applyQuery() {
-    var q = qInput.value.trim();
-    searchEl.classList.toggle('has-q', !!q);
-    $('q-clear').hidden = !q;
-    if (!document.body.classList.contains('is-home')) return;
-    var terms = q ? q.toLowerCase().split(/\s+/) : [];
-    var shown = 0;
-    content.querySelectorAll('.ed').forEach(function (sec) {
-      var n = 0;
-      sec.querySelectorAll('.ed-item').forEach(function (it) {
-        var hay = it.getAttribute('data-q');
-        var ok = terms.every(function (t) { return hay.indexOf(t) >= 0; });
-        it.hidden = !ok;
-        if (ok) n++;
-      });
-      sec.hidden = terms.length > 0 && n === 0;
-      shown += n;
-    });
-    var st = $('ed-status');
-    if (st) {
-      st.hidden = !q;
-      st.textContent = !q ? '' : shown
-        ? plural(shown, 'note') + ' matching “' + q + '”'
-        : 'Nothing matches “' + q + '”.';
+  function buildSearchEntries(data) {
+    var entries = [];
+    function add(path, title, section, summary) {
+      entries.push({ href: routeUrl(path), title: title, section: section, summary: summary,
+        text: [title, section, summary].join(' ').toLowerCase() });
     }
+    data.modules.forEach(function (mod) {
+      if (mod.hidden) return;
+      add(mod.id, mod.name, '', mod.desc);
+      (mod.steps || []).forEach(function (step) {
+        add(mod.id + '/' + step.slug, step.title, mod.name, step.blurb);
+      });
+    });
+    return entries;
+  }
+
+  function updateSearch() {
+    var query = qInput.value.trim().toLowerCase();
+    var open = !!query && !!manifest;
+    $('q-clear').hidden = !qInput.value;
+    qPopup.hidden = !open;
+    qInput.setAttribute('aria-expanded', String(open));
+    qInput.removeAttribute('aria-activedescendant');
+    activeResult = -1;
+    if (!open) {
+      qResults.replaceChildren();
+      return;
+    }
+    var terms = query.split(/\s+/);
+    function matches(text) {
+      return terms.every(function (term) { return text.includes(term); });
+    }
+    var titles = [], other = [];
+    searchEntries.forEach(function (entry) {
+      if (matches(entry.title.toLowerCase())) titles.push(entry);
+      else if (matches(entry.text)) other.push(entry);
+    });
+    qResults.innerHTML = titles.concat(other).map(function (entry, i) {
+      return '<a class="search-result" id="q-option-' + i + '" role="option" aria-selected="false" tabindex="-1" href="' + esc(entry.href) + '">' +
+        '<small>' + esc(entry.section || 'Section') + '</small><strong>' + esc(entry.title) + '</strong>' +
+        (entry.summary ? '<span>' + esc(entry.summary) + '</span>' : '') + '</a>';
+    }).join('');
+    $('q-empty').hidden = qResults.childElementCount > 0;
+    qPopup.scrollTop = 0;
+  }
+
+  function resetSearch() {
+    qInput.value = '';
+    updateSearch();
   }
 
   function stepRows(mod) {
@@ -961,8 +993,6 @@
     });
 
     hasProse = !!content.querySelector('.prose');
-    if (kind !== 'home') qInput.value = '';
-    applyQuery();
   }
 
   function outlineFromContent() {
@@ -1077,6 +1107,8 @@
   }
 
   function navigate(path, anchor) {
+    resetSearch();
+    if (searchEl.contains(document.activeElement)) document.activeElement.blur();
     var cleanPath = (path || '').replace(/^\/+|\/+$/g, '');
     var targetUrl = routeUrl(cleanPath, anchor || '');
     if (cleanPath === currentPath) {
@@ -1099,6 +1131,7 @@
     var path = loc.path;
     var anchor = loc.anchor;
     var parts = path ? path.split('/') : [];
+    resetSearch();
     closeDrawer();
     closeDiagramModal();
 
@@ -1143,7 +1176,6 @@
                 '</dl>' +
               '</div>' + edIndex(top) + '</div>' +
             '</section>' +
-            '<p class="ed-status" id="ed-status" role="status" hidden></p>' +
             top.map(function (m, i) { return edSection(data, m, i, top.length); }).join(''),
             'home');
           spyHeads = [];
@@ -1277,16 +1309,40 @@
     renderMermaid(content);
   });
 
-  // search: filters the home page; typing anywhere else jumps home first
-  qInput.addEventListener('input', function () {
-    applyQuery();
-    if (qInput.value.trim() && !document.body.classList.contains('is-home')) navigate('', null);
+  qInput.addEventListener('input', updateSearch);
+  searchEl.addEventListener('focusout', function (e) {
+    if (!searchEl.contains(e.relatedTarget)) resetSearch();
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (!qPopup.hidden && !searchEl.contains(e.target)) resetSearch();
+  });
+  qResults.addEventListener('mousedown', function (e) {
+    // Keep the input focused until the link's click reaches the router.
+    if (e.button === 0) e.preventDefault();
   });
   $('q-clear').addEventListener('click', function () {
-    qInput.value = ''; applyQuery(); qInput.focus();
+    resetSearch(); qInput.focus();
   });
   qInput.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { qInput.value = ''; applyQuery(); qInput.blur(); }
+    if (e.isComposing || e.keyCode === 229) return;
+    if (e.key === 'Escape') {
+      e.preventDefault(); resetSearch(); qInput.blur(); return;
+    }
+    var options = qResults.children;
+    if (!options.length || qPopup.hidden) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      options[Math.max(0, activeResult)].click();
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (activeResult >= 0) options[activeResult].setAttribute('aria-selected', 'false');
+      if (e.key === 'ArrowDown') activeResult = (activeResult + 1) % options.length;
+      else activeResult = activeResult <= 0 ? options.length - 1 : activeResult - 1;
+      var option = options[activeResult];
+      option.setAttribute('aria-selected', 'true');
+      qInput.setAttribute('aria-activedescendant', option.id);
+      option.scrollIntoView({ block: 'nearest' });
+    }
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
