@@ -4,13 +4,14 @@
 
 当系统从单轮问答演进为自主规划、调用工具、维护记忆并改变外部状态的 Agent 时，传统以“静态参考答案”或“总分加权”为核心的评测范式会系统性失灵：单次跑通可能是运气，多组件协同让问题难以归因，长程运行更会暴露出时间维度上的策略与行为漂移。
 
-本专题将大模型、Agent 与 AIGC 多模态评测的理论方法、统计校验、基础设施、垂类实战、工业视觉标准以及评训耦合、安全红队与线上闭环收束为一个**六幕十八篇**的完整体系：
+本专题将大模型、Agent 与 AIGC 多模态评测的理论方法、统计校验、基础设施、垂类实战、工业视觉标准以及评训耦合、安全红队与线上闭环收束为一个**六幕十九篇**的完整体系：
 
 ```mermaid
 flowchart TB
   subgraph Act1["第一幕：范式与体系"]
     A1["01 LLM Evaluation (基础方法论)"]
     A2["02 评测范式、能力标准与决策体系"]
+    A19["19 Agent 大评测实践指南 (实践学科心法)"]
   end
   subgraph Act2["第二幕：核心工程支柱"]
     A3["03 评测集、任务触发器与仿真环境"]
@@ -40,6 +41,8 @@ flowchart TB
   end
 
   A1 --> A2
+  A2 --> A19
+  A19 --> A3
   A2 --> A3
   A2 --> A4
   A3 --> A5
@@ -62,16 +65,18 @@ flowchart TB
   A6 --> A17
   A5 --> A18
   A9 --> A18
+  A19 --> A18
 ```
 
 ---
 
-## 十八篇内容路线图
+## 十九篇内容路线图
 
 | 幕次 | 篇目 | 核心定位与解决的问题 |
 | :--- | :--- | :--- |
 | **第一幕：范式与体系** | [01 · LLM Evaluation](#/eval/llm-evaluation) | 信度与效度、好评测体系的 9 维判准、从零搭建 8 步、去污染检测、样本量估算、Judge 偏差、合成数据与配对 Bootstrap |
 | | [02 · 从 LLM 到 Agent：评测范式、能力标准与决策体系](#/eval/agent-eval-paradigm) | 为什么 12 项加权 86.5 分照样翻车；三大范式转移与 `实现×架构` 二维空间；决策优先三层路由；业务决策点抽象；3×5 全维能力标准与量化阈值表 |
+| | [19 · Agent 大评测实践指南：一门纯粹的实践学科](#/eval/agent-eval-empirical-guide) | 精读「葬AI × 凯一」实战长文：强耦合乘法不确定性、Compression vs. Decompression/Steer、先定维度再出题、可观测性优先与动态快照双轨、Harness 共生演化、字符级耦合组织真相与“斩杀线”失真批判 |
 | **第二幕：核心工程支柱** | [03 · 评测集、任务触发器与仿真环境工程](#/eval/datasets-and-sandboxes) | EDD 与双轨题库；4 类行为触发器；Golden Set 6 步组合覆盖与 YAML Schema；`shadcn/ui lint` 6 步基准解剖；6 要素高保真沙箱、缓存污染红线与用户模拟器 |
 | | [04 · 评分细则、裁判设计与元评测校准](#/eval/rubrics-judges-and-meta-eval) | Positive/Negative/Bottom-line 三段式 Rubric；7 类分歧归因与 GEPA；5 级判分锚点、数据溯源与 Judge Prompt；元评测混淆矩阵、HealthBench 实践与 5 轮校准记录 |
 | | [05 · 评测可信度、统计效率与归因飞轮](#/eval/reliability-efficiency-and-flywheel) | `temperature=0` 非确定性根因；ICC 与重复次数公式；MultiPPI/Confidence Sequences/EarlyEval 降本；Span 观测、4×12 失败归因矩阵与 5 道研发门禁 |
@@ -95,9 +100,9 @@ flowchart TB
 
 | 你的角色 | 建议优先阅读顺序 | 重点关注 |
 | :--- | :--- | :--- |
-| **Agent 算法评测工程师** | `02 → 05 → 15 → 16 → 17 → 18` | 决策三层路由、ICC/统计降本、Train–Eval Parity 与熵坍塌、MCP/GUI/记忆/MAS 专项、安全红队与反作弊、`Model × Harness` 解耦、Cluster Bootstrap 与 OOC 闭环 |
+| **Agent 算法评测工程师** | `02 → 19 → 05 → 15 → 16 → 17 → 18` | 决策三层路由、Compression vs. Steer 与实践心法、ICC/统计降本、Train–Eval Parity 与熵坍塌、MCP/GUI/记忆/MAS 专项、安全红队与反作弊、`Model × Harness` 解耦、Cluster Bootstrap 与 OOC 闭环 |
 | **算法 / 模型研发** | `01 → 02 → 05 → 15 → 06 → 13` | 去污染、统计置信度与 `temperature=0` 波动、MultiPPI/EarlyEval、评训 Parity 与 `pass@k` 坍塌诊断、评测反哺训练数据合成、RL 奖励设计与防刷分 |
-| **Agent 应用工程师** | `02 → 03 → 04 → 07/08/16 → 17` | 决策点反推、行为触发器、数据溯源硬约束、高保真沙箱隔离、Coding/MCP/GUI/记忆专项口径与 HITL 行动安全防线 |
+| **Agent 应用工程师** | `02 → 19 → 03 → 04 → 07/08/16 → 17` | 决策点反推、先定维度再出题与可观测性优先、行为触发器、数据溯源硬约束、高保真沙箱隔离、Coding/MCP/GUI/记忆专项口径与 HITL 行动安全防线 |
 | **QA / 评测平台工程师** | `02 → 03 → 04 → 06 → 10 → 18` | 质量闸门 vs 比较维度分离、YAML 与 Judge Prompt 工程、元评测校准、原子化编排、准出红线 SOP、标注 Ops 与开源 EvalOps 栈 |
 | **AIGC / 多模态视觉工程师** | `08 → 10 → 11 → 12 → 13` | 图像与视频工业 MOS/GSB 细则、i2i/跟拍/成片红线与脚本质检、`FGA-BLIP2` 与结构畸变 RM 工程实战 |
-| **技术负责人 / PM** | `02 → 05 → 09 → 14 → 10` | 决策优先评估 7 问清单、研发 5 道防线门禁、G1/G2/G3 发布准出 SOP、业界主流体系边界、全球评测机构可信度与商业水位 |
+| **技术负责人 / PM** | `02 → 19 → 05 → 09 → 14 → 10` | 决策优先评估 7 问清单、字符级强耦合下的团队分工与“斩杀线”误区辨析、研发 5 道防线门禁、G1/G2/G3 发布准出 SOP、业界主流体系边界、全球评测机构可信度与商业水位 |

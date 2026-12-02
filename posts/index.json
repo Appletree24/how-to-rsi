@@ -107,6 +107,11 @@
           "slug": "online-eval-harness-and-evalops",
           "title": "从离线到线上：Harness 解耦实验、统计排名模型、A/B 闭环与开源 EvalOps",
           "blurb": "Model×Harness 因子分解、Cluster Bootstrap 与 BH-FDR、Bradley-Terry 排名、Krippendorff α/Dawid-Skene、OOC 与 CUPED 线上闭环及开源工具栈。"
+        },
+        {
+          "slug": "agent-eval-empirical-guide",
+          "title": "Agent 大评测实践指南：一门纯粹的实践学科",
+          "blurb": "精读「葬AI × 凯一」一线实战长文：强耦合不确定性、Compression vs Steer、先定维度再出题、可观测性与动态快照双轨、Harness 共生演化与“斩杀线”失真批判。"
         }
       ]
     },
