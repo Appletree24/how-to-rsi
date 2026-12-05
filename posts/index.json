@@ -2,6 +2,7 @@
   "modules": [
     {
       "id": "rsi",
+      "hidden": true,
       "name": "RSI · 递归自我改进",
       "desc": "通向所谓 RSI 的道路上，我们还差什么？",
       "steps": [
