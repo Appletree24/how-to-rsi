@@ -299,6 +299,34 @@
       ]
     },
     {
+      "id": "judge-training",
+      "name": "Judge 训练 · 裁判与生成式奖励模型",
+      "desc": "从偏好与 Critique 去偏数据工厂、轻量专用裁判 SFT/DPO 蒸馏，到基于 GRPO/RLVR 的推理型裁判（DeepSeek-GRM / J1 / RM-R1）与在线 RL 双速协同部署。",
+      "overview": "overview.md",
+      "steps": [
+        {
+          "slug": "data-synthesis-and-debiasing",
+          "title": "裁判训练数据工程：偏好与 Critique 合成、六大偏置根除与难负例挖掘",
+          "blurb": "RM-Bench 逆风局崩盘机理、Skywork-SynPref/HelpSteer3 清洗管线、OffsetBias 六大表层偏置对抗负例、双向交换对称 KL 与单步微扰难负例工厂。"
+        },
+        {
+          "slug": "sft-dpo-judge-distillation",
+          "title": "轻量专用裁判微调：从 SFT 评语蒸馏到 DPO 自博弈迭代",
+          "blurb": "JudgeLM 参考随机丢弃防盲从、Prometheus 2 单点与成对线性权重融合、Self-Taught Evaluators 零人工自举（75.4→88.3）、Con-J/CLoud 与 Logprob 连续分平滑。"
+        },
+        {
+          "slug": "reasoning-judges-and-rl-training",
+          "title": "推理型裁判与 RL 训练：用 GRPO / RLVR 锻造 CoT 生成式奖励模型",
+          "blurb": "突破事后找补伪思维链、DeepSeek-GRM（SPCT + MetaRM 32 路过滤投票）、J1 双向位置一致 GRPO 与 PwS 输出头、RM-R1 细则链路由及五大 RL 坍塌急救处方。"
+        },
+        {
+          "slug": "architecture-benchmarks-and-serving",
+          "title": "架构选型、元评测基准与生产级部署：从 RewardBench 2 到在线 RL 协同",
+          "blurb": "五大奖励架构选型矩阵、RewardBench 2（四选一）/RM-Bench/JudgeBench 与 Best-of-N 过优化压测、SGLang/vLLM 前缀缓存及快慢双环在线蒸馏。"
+        }
+      ]
+    },
+    {
       "id": "ray-verl",
       "name": "Ray 与 veRL · 分布式数据与 RL 训练基建",
       "desc": "以 Ray Core 与 Object Store 为统一底座，打通千亿级多模态数据流（Ray Data / Daft / 视频 Pipeline）与多角色分布式强化学习引擎（veRL / HybridFlow）。",
