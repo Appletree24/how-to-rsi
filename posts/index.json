@@ -306,8 +306,8 @@
       "steps": [
         {
           "slug": "data-synthesis-and-debiasing",
-          "title": "裁判训练数据工程：偏好与 Critique 合成、六大偏置根除与难负例挖掘",
-          "blurb": "RM-Bench 逆风局崩盘机理、Skywork-SynPref/HelpSteer3 清洗管线、OffsetBias 六大表层偏置对抗负例、双向交换对称 KL 与单步微扰难负例工厂。"
+          "title": "裁判训练数据工程：偏好与 Critique 合成、六类偏置与难负例挖掘",
+          "blurb": "为什么字数也能提供训练信号？从 RM-Bench 的风格配对出发，整理偏好数据清洗、评语合成和难负例构造方法。"
         },
         {
           "slug": "sft-dpo-judge-distillation",
