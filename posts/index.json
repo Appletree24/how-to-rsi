@@ -398,18 +398,6 @@
       ]
     },
     {
-      "id": "harness",
-      "name": "Harness · 开发手记",
-      "desc": "写一个 coding harness 时，真正在做哪些决定。",
-      "steps": [
-        {
-          "slug": "pi",
-          "title": "拆解 Pi：一个极简 Coding Harness 的工程取舍",
-          "blurb": "不内置子 Agent、Plan Mode 和向量记忆，Pi 把复杂度押在了哪？先从记忆系统拆起。"
-        }
-      ]
-    },
-    {
       "id": "agentic-eng",
       "name": "Agentic · 人机协同、评审基建与认知治理",
       "desc": "当 AI 接管 90% 的代码生成后，工程组织如何重构 Code Review 闭环，个体又如何在顺滑的 Agent 工作流中守住批判性思维与问责边界。",

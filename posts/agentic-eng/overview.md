@@ -77,6 +77,5 @@ flowchart TB
 
 如果你正在构建完整的 Agent 工程、Harness 与评测闭环，建议将本专题与本站以下篇目对照阅读：
 
-- **Harness 架构取舍**：[拆解 Pi：一个极简 Coding Harness 的工程取舍](#/harness/pi) — 理解为什么显式的 `AGENTS.md` / `CLAUDE.md` 分层上下文与确定性状态流比“黑盒自动记忆”更易调试与控盘。
 - **评测与线上闭环**：[从离线到线上：Harness 解耦实验、统计排名模型、A/B 闭环与开源 EvalOps](#/eval/online-eval-harness-and-evalops) — 对照 Anthropic 团队如何将“人类对 Review 评论的 4 类处置行为”与“线上 Revert/Incident”沉淀为每日 Eval 数据集。
 - **CI/CD 门禁与飞轮**：[CI/CD 与飞轮篇：回归安全网、线上监控、护栏与持续演进](#/evals-book/cicd-monitoring-and-flywheel) — 深入理解如何防止系统在模型升级与提示词迭代中发生静默退化。

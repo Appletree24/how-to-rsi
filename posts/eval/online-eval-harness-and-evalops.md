@@ -6,7 +6,7 @@
 
 ## 一、剥离 Harness 混淆效应：`Model × Harness` 因子分解实验
 
-同一个基座模型（如 Claude / Qwen / GPT 系列）套上不同的 Coding 或 Search Harness（例如极简循环 vs 重度编排，参见 [拆解 Pi：极简 Coding Harness](#/harness/pi)），在 `SWE-bench` 或 `Terminal-Bench` 上的分数往往能相差 **10–20 个百分点**。如果不做因子解耦，团队极易把脚手架的功劳算成模型算法突破，或在换模型时因为脚手架“偏科”而得出错误结论。
+同一个基座模型（如 Claude / Qwen / GPT 系列）套上不同的 Coding 或 Search Harness（例如极简循环 vs 重度编排），在 `SWE-bench` 或 `Terminal-Bench` 上的分数往往能相差 **10–20 个百分点**。如果不做因子解耦，团队极易把脚手架的功劳算成模型算法突破，或在换模型时因为脚手架“偏科”而得出错误结论。
 
 ### 1.1 $2 \times 2$ 因子实验矩阵与交互效应拆解
 
