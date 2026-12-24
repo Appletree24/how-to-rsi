@@ -148,7 +148,7 @@ img { max-width: 100%; height: auto; }
   transition: transform 0.35s var(--ease);
 }
 .nav a:hover, .nav a.on { color: var(--ink); }
-.nav a:hover::after, .nav a.on::after { transform: scaleX(1); }
+.nav a:focus-visible::after, .nav a:active::after, .nav a:hover::after, .nav a.on::after { transform: scaleX(1); }
 
 .search {
   position: relative;
@@ -197,7 +197,7 @@ img { max-width: 100%; height: auto; }
 .search-result:hover, .search-result[aria-selected="true"] { background: var(--paper-2); }
 .search-result small { font-size: 0.8rem; color: var(--ink-2); }
 .search-result strong { font-size: 1rem; font-weight: 600; line-height: 1.45; }
-.search-result span { font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
+.search-result > span { font-size: 0.875rem; color: var(--ink-2); line-height: 1.5; }
 #q-empty { margin: 0; padding: 12px 14px; font-size: 0.9rem; color: var(--ink-2); }
 
 .icon-btn {
@@ -391,8 +391,26 @@ body.is-home .side, body.is-home .toc { display: none; }
   letter-spacing: -0.02em; margin: 0.7rem 0 0.45rem; text-wrap: balance;
 }
 .pick p, .directory-row p { margin: 0; color: var(--ink-2); font-size: 0.93rem; }
-.pick:hover h3, .pick:hover i, .category:hover, .directory-row li a:hover, .route-row li a:hover,
-.recent-row:hover span, .route-row summary:hover, .side-title:hover { color: var(--acc); }
+.pick:hover i, .category:hover small, .side-title:hover { color: var(--acc); }
+/* Keep the original vermilion rule on the glyphs, never across the whole row. */
+.title-ink {
+  padding-bottom: 0.12em;
+  background: linear-gradient(var(--acc), var(--acc)) 0 100% / 0 2px no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.45s var(--ease);
+}
+.pick .title-ink, .category .title-ink { background-size: 0 3px; }
+:is(a, summary):is(:focus-visible, :active, [aria-current="page"], [aria-selected="true"]) .title-ink {
+  background-size: 100% 2px;
+}
+@media (hover: hover) {
+  :is(a, summary):hover .title-ink { background-size: 100% 2px; }
+  :is(.pick, .category):hover .title-ink { background-size: 100% 3px; }
+}
+@media (hover: none) {
+  :is(a, summary):active .title-ink { transition-duration: 0s; }
+}
 .pick:hover i { transform: translate(3px, -3px); }
 .duet { display: grid; grid-template-columns: 1.18fr 1fr; gap: 0 clamp(44px, 6vw, 110px); }
 .duet > section { min-width: 0; }
@@ -540,12 +558,6 @@ body.is-module .cols { grid-template-columns: minmax(0, 1fr); }
   color: var(--ink); text-decoration: none;
   transition: color 0.35s ease, padding 0.5s var(--ease);
 }
-.idx-row::before {
-  content: ""; position: absolute; inset: 0 -14px; z-index: -1;
-  background: var(--ink);
-  transform: scaleY(0); transform-origin: bottom;
-  transition: transform 0.45s var(--ease);
-}
 .idx-num {
   font-family: var(--display); font-style: italic;
   font-size: 1.3rem; line-height: 1;
@@ -561,11 +573,8 @@ body.is-module .cols { grid-template-columns: minmax(0, 1fr); }
 }
 .idx-meta::after { content: " →"; }
 @media (hover: hover) {
-  .idx-row:hover { color: var(--paper); padding-left: 8px; }
-  .idx-row:hover::before { transform: scaleY(1); }
   .idx-row:hover .idx-num { color: var(--acc); }
-  .idx-row:hover .idx-desc { color: inherit; opacity: 0.72; }
-  .idx-row:hover .idx-meta { color: var(--paper); transform: translateX(-8px); }
+  .idx-row:hover .idx-meta { color: var(--acc); transform: translateX(-5px); }
 }
 
 /* ---------- article header (centered) ---------- */
@@ -962,13 +971,13 @@ body.modal-open { overflow: hidden; }
 }
 .step-link.next { text-align: right; padding: 1.3rem 0 1.4rem 1.2rem; border-left: 1px solid var(--line); }
 .step-link small { color: var(--ink-3); transition: color 0.2s ease; }
-.step-link span {
+.step-link > span {
   font-family: var(--serif); font-weight: 650; font-size: 1.12rem; line-height: 1.4;
   transition: transform 0.45s var(--ease);
 }
 .step-link:hover small { color: var(--acc); }
-.step-link.prev:hover span { transform: translateX(-6px); }
-.step-link.next:hover span { transform: translateX(6px); }
+.step-link.prev:hover > span { transform: translateX(-6px); }
+.step-link.next:hover > span { transform: translateX(6px); }
 
 .missing { padding: 12vh 0; text-align: center; }
 .missing b { display: block; font-family: var(--display); font-weight: 400; font-size: clamp(5rem, 14vw, 10rem); line-height: 1; color: var(--acc); }

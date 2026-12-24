@@ -760,7 +760,7 @@
       if (steps.length) {
         list = '<ul class="col-list">' + steps.slice(0, 5).map(function (s) {
           return '<li><a href="/' + m.id + '/' + s.slug + '">' +
-            '<span class="t">' + esc(s.title) + '</span><span class="a">→</span>' +
+            '<span class="t">' + titleInk(s.title) + '</span><span class="a">→</span>' +
             (s.blurb ? '<span class="b">' + esc(s.blurb) + '</span>' : '') +
           '</a></li>';
         }).join('') + '</ul>';
@@ -788,6 +788,7 @@
 
   function sectionName(m) { return m.name.split(' · ')[0]; }
   function noteName(note) { return note.shortTitle || note.title; }
+  function titleInk(title) { return '<span class="title-ink">' + esc(title) + '</span>'; }
   function notePath(m, note) { return m.id + '/' + note.slug; }
   function noteLink(m, note, track) {
     return routeUrl(notePath(m, note)) + (track ? '?track=' + encodeURIComponent(track) : '');
@@ -821,9 +822,9 @@
         !resolveNote(manifest, currentPath)) return;
     if (location.pathname.replace(/^\/+|\/+$/g, '') !== currentPath) return;
     var saved = JSON.stringify({ path: currentPath, track: currentTrack, anchor: spyCur });
-    if (!location.hash && history.replaceState) {
-      history.replaceState({ heading: spyCur }, '');
-    }
+    try {
+      if (!location.hash && history.replaceState) history.replaceState({ heading: spyCur }, '');
+    } catch (err) {}
     try {
       localStorage.setItem(TRACK_KEY, saved);
       if (currentTrack) localStorage.setItem(TRACK_KEY + '.' + currentTrack, saved);
@@ -843,10 +844,10 @@
         var saved = readBookmark(data, TRACK_KEY + '.' + track.id);
         var at = saved ? notes.indexOf(saved.note) : -1;
         var next = at < 0 ? noteLink(m, notes[0], track.id) : saved.href;
-        return '<div class="route-row"><details><summary>' + esc(track.name) +
+        return '<div class="route-row"><details><summary>' + titleInk(track.name) +
           '<small>' + notes.length + ' 篇</small></summary><ol>' +
           notes.map(function (s) {
-            return '<li><a href="' + esc(noteLink(m, s, track.id)) + '">' + esc(noteName(s)) + '</a></li>';
+            return '<li><a href="' + esc(noteLink(m, s, track.id)) + '">' + titleInk(noteName(s)) + '</a></li>';
           }).join('') + '</ol></details><a class="start" href="' + esc(next) + '" aria-label="' +
           esc(track.name) + (at < 0 ? '，开始阅读">开始' : '，继续阅读">继续 ' + (at + 1) + '/' + notes.length) +
           ' →</a></div>';
@@ -860,7 +861,7 @@
       if (!entry) return '';
       return '<a class="pick" href="' + esc(routeUrl(item.path)) + '">' +
         '<div class="pick-mark"><span>' + pad(i + 1) + '</span>' + esc(sectionName(entry.mod)) +
-        '<i aria-hidden="true">↗</i></div><h3>' + esc(item.title || noteName(entry.note)) + '</h3>' +
+        '<i aria-hidden="true">↗</i></div><h3>' + titleInk(item.title || noteName(entry.note)) + '</h3>' +
         '<p>' + esc(item.summary || entry.note.blurb) + '</p></a>';
     }).join('');
   }
@@ -871,7 +872,7 @@
     }).sort(function (a, b) { return dates[b].localeCompare(dates[a]); }).slice(0, 5).map(function (path) {
       var entry = resolveNote(data, path);
       return '<a class="recent-row" href="' + esc(routeUrl(path)) + '"><time datetime="' + dates[path] +
-        '">' + dates[path].replace(/-/g, '.') + '</time><span>' + esc(noteName(entry.note)) + '</span>' +
+        '">' + dates[path].replace(/-/g, '.') + '</time><span>' + titleInk(noteName(entry.note)) + '</span>' +
         '<small>' + esc(sectionName(entry.mod)) + '</small></a>';
     }).join('');
   }
@@ -891,10 +892,10 @@
   function directory(top) {
     return top.map(function (m, i) {
       return '<div class="directory-row" id="sec-' + esc(m.id) + '"><a class="category" href="/' + esc(m.id) +
-        '"><span class="entry-num">' + pad(i + 1) + '</span><h3>' + esc(sectionName(m)) + '</h3>' +
+        '"><span class="entry-num">' + pad(i + 1) + '</span><h3>' + titleInk(sectionName(m)) + '</h3>' +
         '<small>' + m.steps.length + ' 篇 ↗</small></a><p>' + esc(m.tagLine || m.desc) + '</p>' +
         '<ul>' + m.steps.slice(0, 3).map(function (s) {
-          return '<li><a href="' + esc(noteLink(m, s)) + '">' + esc(noteName(s)) + '</a></li>';
+          return '<li><a href="' + esc(noteLink(m, s)) + '">' + titleInk(noteName(s)) + '</a></li>';
         }).join('') + '</ul></div>';
     }).join('');
   }
@@ -1023,7 +1024,7 @@
     loadSearchIndex();
     qResults.innerHTML = findNotes(searchEntries, query).map(function (entry, i) {
       return '<a class="search-result" id="q-option-' + i + '" role="option" aria-selected="false" tabindex="-1" href="' + esc(entry.href) + '">' +
-        '<small>' + esc(entry.section || '专题') + '</small><strong>' + esc(entry.title) + '</strong>' +
+        '<small>' + esc(entry.section || '专题') + '</small><strong>' + titleInk(entry.title) + '</strong>' +
         (entry.summary ? '<span>' + esc(entry.summary) + '</span>' : '') + '</a>';
     }).join('');
     var empty = $('q-empty');
@@ -1044,7 +1045,7 @@
       return '<a class="idx-row" href="/' + mod.id + '/' + s.slug + '">' +
         '<span class="idx-num">' + pad(i + 1) + '</span>' +
         '<div class="idx-main">' +
-          '<span class="idx-name">' + esc(s.title) + '</span>' +
+          '<span class="idx-name">' + titleInk(s.title) + '</span>' +
           (s.blurb ? '<p class="idx-desc">' + esc(s.blurb) + '</p>' : '') +
         '</div>' +
         '<span class="idx-meta">阅读</span>' +
@@ -1067,7 +1068,7 @@
     if (!prev && !next && !track) return '';
     function link(step, direction, label) {
       return '<a class="step-link ' + direction + '" href="' + esc(noteLink(mod, step, track && track.id)) +
-        '"><small>' + label + '</small><span>' + esc(noteName(step)) + '</span></a>';
+        '"><small>' + label + '</small><span>' + titleInk(noteName(step)) + '</span></a>';
     }
     return '<nav class="step-nav" aria-label="前后篇">' +
       (prev ? link(prev, 'prev', '← 上一篇') : '<span></span>') +
@@ -1225,7 +1226,7 @@
         '<small>' + pad(mod.steps.length) + '</small></a>' + mod.steps.map(function (s, i) {
           return '<a class="side-step' + (s.slug === slug ? ' on" aria-current="page"' : '"') +
             ' title="' + esc(s.title) + '" href="' + esc(noteLink(mod, s, trackFor(mod, currentTrack, s) && currentTrack)) + '">' +
-            '<span class="side-num">' + pad(i + 1) + '</span><span>' + esc(noteName(s)) + '</span></a>';
+            '<span class="side-num">' + pad(i + 1) + '</span><span>' + titleInk(noteName(s)) + '</span></a>';
         }).join('') + '</div>';
     }
     if (mod) {
@@ -1680,6 +1681,19 @@
     ticking = false;
     var y = window.scrollY || 0;
     head.classList.toggle('scrolled', y > 8);
+    if (currentPath === '') {
+      var section = null;
+      homeLinks.forEach(function (pair) {
+        var target = $(pair[0]);
+        if (target && target.getBoundingClientRect().top <= 110) section = pair[0];
+      });
+      if (y > 0 && y + innerHeight >= root.scrollHeight - 2) section = 'about';
+      if (location.hash === '#recent' && section === 'paths' &&
+          $('paths').offsetTop === $('recent').offsetTop) section = 'recent';
+      $('nav').querySelectorAll('a').forEach(function (a) {
+        a.classList.toggle('on', a.hash === '#' + section);
+      });
+    }
     var max = root.scrollHeight - window.innerHeight;
     readBar.style.transform = 'scaleX(' + (hasProse && max > 0 ? Math.min(1, y / max) : 0) + ')';
     if (spyHeads.length) {
@@ -1696,6 +1710,10 @@
       }
     }
   }
+  // Entering prose can move a heading across the active-section threshold.
+  content.addEventListener('animationend', function (event) {
+    if (event.target.classList.contains('prose')) onScroll();
+  });
   window.addEventListener('scroll', function () {
     if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
   }, { passive: true });

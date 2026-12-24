@@ -35,6 +35,9 @@ function parseSections(markdown) {
 const entities = { amp: '&', quot: '"', '#39': "'", lt: '<', gt: '>', nbsp: ' ' };
 function plain(html) {
   return html.replace(/<!--[\s\S]*?-->/g, '')
+    // Keep diagram labels searchable without showing flowchart syntax in excerpts.
+    .replace(/<pre><code class="language-mermaid">([\s\S]*?)<\/code><\/pre>/g, (_, source) =>
+      (source.match(/&quot;[\s\S]*?&quot;/g) || []).join(' ').replace(/&quot;|&lt;br\s*\/?&gt;/gi, ' '))
     .replace(/<\/?(?:em|strong|del|code|a)\b[^>]*>/gi, '')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&(amp|quot|#39|lt|gt|nbsp);/g, (_, name) => entities[name])
