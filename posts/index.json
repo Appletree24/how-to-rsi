@@ -1,4 +1,21 @@
 {
+  "picks": [
+    {
+      "path": "eval/agent-eval-empirical-guide",
+      "title": "Agent 评测实践指南",
+      "summary": "一次任务失败，怎么判断问题出在模型、工具，还是两者的配合？"
+    },
+    {
+      "path": "judge-training/data-synthesis-and-debiasing",
+      "title": "裁判模型学到了什么？",
+      "summary": "用一对 Python 回答，看看长度、措辞和排版怎样影响裁判的判断。"
+    },
+    {
+      "path": "evalways/world-model-evaluation",
+      "title": "如何评测世界模型？",
+      "summary": "视频看起来足够真实，模型就能预测一个动作会带来什么变化吗？"
+    }
+  ],
   "modules": [
     {
       "id": "rsi",
@@ -16,102 +33,198 @@
     {
       "id": "eval",
       "name": "评测",
+      "tagLine": "从设计评测集到决定一个版本能否上线",
       "desc": "分数涨了是为什么？分母、预算、评分器，一条条算清楚。",
       "overview": "overview.md",
+      "routes": [
+        {
+          "id": "agent-eval",
+          "name": "Agent 算法评测",
+          "slugs": [
+            "agent-eval-paradigm",
+            "agent-eval-empirical-guide",
+            "reliability-efficiency-and-flywheel",
+            "rl-coupled-eval-and-pareto",
+            "domain-gui-memory-mcp-mas",
+            "agent-safety-redteam-and-anticheat",
+            "online-eval-harness-and-evalops"
+          ]
+        },
+        {
+          "id": "multimodal",
+          "name": "AIGC 与多模态评测",
+          "slugs": [
+            "domain-cs-search-multimodal",
+            "eval-atoms-and-release-sop",
+            "aigc-image-eval-standards",
+            "aigc-video-eval-standards",
+            "aigc-auto-eval-models"
+          ]
+        },
+        {
+          "id": "model",
+          "name": "算法与模型研发",
+          "slugs": [
+            "llm-evaluation",
+            "agent-eval-paradigm",
+            "reliability-efficiency-and-flywheel",
+            "rl-coupled-eval-and-pareto",
+            "eval-platform-and-agent-judges",
+            "aigc-auto-eval-models"
+          ]
+        },
+        {
+          "id": "application",
+          "name": "Agent 应用工程",
+          "slugs": [
+            "agent-eval-paradigm",
+            "agent-eval-empirical-guide",
+            "datasets-and-sandboxes",
+            "rubrics-judges-and-meta-eval",
+            "domain-coding-app-workflow",
+            "domain-cs-search-multimodal",
+            "domain-gui-memory-mcp-mas",
+            "agent-safety-redteam-and-anticheat"
+          ]
+        },
+        {
+          "id": "quality",
+          "name": "质量保障与评测平台",
+          "slugs": [
+            "agent-eval-paradigm",
+            "datasets-and-sandboxes",
+            "rubrics-judges-and-meta-eval",
+            "eval-platform-and-agent-judges",
+            "eval-atoms-and-release-sop",
+            "online-eval-harness-and-evalops"
+          ]
+        },
+        {
+          "id": "product",
+          "name": "技术管理与产品决策",
+          "slugs": [
+            "agent-eval-paradigm",
+            "agent-eval-empirical-guide",
+            "reliability-efficiency-and-flywheel",
+            "industry-landscape-and-benchmarks",
+            "global-eval-orgs-and-standards",
+            "eval-atoms-and-release-sop"
+          ]
+        }
+      ],
       "steps": [
         {
           "slug": "llm-evaluation",
           "title": "LLM Evaluation",
+          "shortTitle": "大语言模型评测入门",
           "blurb": "从评测目标、指标和数据集，到评分器校准与持续迭代。"
         },
         {
           "slug": "agent-eval-paradigm",
           "title": "从 LLM 到 Agent：评测范式、能力标准与决策体系",
+          "shortTitle": "从模型评测到 Agent 评测",
           "blurb": "三大范式转移、决策优先三层指标路由、业务决策点反推与全维量化阈值手册。"
         },
         {
           "slug": "datasets-and-sandboxes",
           "title": "评测集、任务触发器与仿真环境工程",
+          "shortTitle": "评测集与仿真环境",
           "blurb": "EDD 与双轨题库、行为触发器、Golden Set 6 步覆盖设计、shadcn/ui 基准解剖与高保真沙箱。"
         },
         {
           "slug": "rubrics-judges-and-meta-eval",
           "title": "评分细则、裁判设计与元评测校准",
+          "shortTitle": "评分细则与裁判校准",
           "blurb": "三段式 Rubric 与 7 类分歧归因、5 级判分锚点与数据溯源、三值 Judge Prompt 及五轮元评测校准。"
         },
         {
           "slug": "reliability-efficiency-and-flywheel",
           "title": "评测可信度、统计效率与归因飞轮",
+          "shortTitle": "评测可信度与误差归因",
           "blurb": "temperature=0 非确定性根因、ICC 与重复次数、MultiPPI/EarlyEval 降本、4×12 归因矩阵与 5 道防线。"
         },
         {
           "slug": "eval-platform-and-agent-judges",
           "title": "评测基础设施：企业级平台架构与 Agent-as-a-Judge 实战",
+          "shortTitle": "评测平台与智能体裁判",
           "blurb": "四层评测平台与 40+ 算子、6 模块动态抢占调度、Report Agent 与跨平台集成、TANO 自治裁判与 5 阶段合成数据闭环。"
         },
         {
           "slug": "domain-coding-app-workflow",
           "title": "垂类实战（上）：代码、应用生成与工作流 Agent 评测",
+          "shortTitle": "代码生成与工作流评测",
           "blurb": "多端 Coding Agent 数据治理三板斧、Web2Code 与 AaaV 动态验收、数仓 SQL AST 判分流水线、多维表三维分层仿真。"
         },
         {
           "slug": "domain-cs-search-multimodal",
           "title": "垂类实战（下）：客服、电商搜索与多模态创作 Agent 评测",
+          "shortTitle": "客服、搜索与创作评测",
           "blurb": "多轮客服意图链仿真与 11 维裁判、电商四场景矩阵、全模态视频几何拟合及 Agent-RL（GRPO）自适应评估。"
         },
         {
           "slug": "industry-landscape-and-benchmarks",
           "title": "业界评测体系对照与前沿 Benchmark 图谱",
+          "shortTitle": "行业评测体系与基准",
           "blurb": "OpenAI/百度/美团/京东/Anthropic 六维工程横评、30+ 权威基准六大板块图谱与商业 Agent 深度搜索实测剖析。"
         },
         {
           "slug": "eval-atoms-and-release-sop",
           "title": "AIGC 评测原子设计模式、轨迹归因与准出 SOP",
+          "shortTitle": "AIGC 评测与上线标准",
           "blurb": "13 类非 PE 评测原子与查重流水线、CodingAgent 轨迹 Schema、统计显著性与 G1/G2/G3 红线准出 SOP。"
         },
         {
           "slug": "aigc-image-eval-standards",
           "title": "图像生成与编辑工业评测标准手册",
+          "shortTitle": "图像生成与编辑评测",
           "blurb": "V2.2 六大维度 MOS 锚点、i2i 4.5 分封顶与跟拍 13 维演变、9 大行业规范及 8-Case 生图控变量实证。"
         },
         {
           "slug": "aigc-video-eval-standards",
           "title": "视频生成与成片创作工业评测标准手册",
+          "shortTitle": "视频生成与成片评测",
           "blurb": "V2.0 四模态八维解耦、保持三阶影响与 V2V 矩阵、成片 0–1 五档及音画/物理细则、100% 规则脚本质检。"
         },
         {
           "slug": "aigc-auto-eval-models",
           "title": "多模态自动评测模型：EvalMuse、结构畸变检测与 RM 防刷分",
+          "shortTitle": "多模态自动评测与防刷分",
           "blurb": "EvalMuse-40K 与 1B FGA-BLIP2、RAHF 复现与 V1→V3 演进、NTIRE Top-3 架构权衡及 RM 藏手防刷分实战。"
         },
         {
           "slug": "global-eval-orgs-and-standards",
           "title": "全球 AI 评测机构全景与五维评判标尺（2026）",
+          "shortTitle": "全球 AI 评测机构对照",
           "blurb": "五维权威判准（专业深度、可信独立性、行业影响力、更新频率、可复现性）；15 家全球活跃机构矩阵横评与可复现基准源码索引。"
         },
         {
           "slug": "rl-coupled-eval-and-pareto",
           "title": "评训耦合：面向 Agent RL 后训练的过程评测、坍塌诊断与算力 Pareto",
+          "shortTitle": "Agent 强化学习与过程评测",
           "blurb": "Train–Eval 六维 Parity 审计、无偏 pass@k 四象限坍塌诊断、Held-out Canary 防作弊、Test-Time Compute Pareto 前沿与 Checkpoint 三级准出。"
         },
         {
           "slug": "domain-gui-memory-mcp-mas",
           "title": "专项实战（补）：Tool/MCP、GUI/Browser、长程记忆与 Multi-Agent 评测工程",
+          "shortTitle": "工具、记忆与多智能体评测",
           "blurb": "大规模 MCP 衰减压测、GUI Grounding 与无头 OS/Web 沙箱、跨会话记忆 Write→Retrieve→Use 归因、MAS 等预算基线与语音延迟。"
         },
         {
           "slug": "agent-safety-redteam-and-anticheat",
           "title": "Agent 安全红队、对抗评测与 Benchmark 反作弊取证",
+          "shortTitle": "安全红队与基准反作弊",
           "blurb": "间接注入/MCP 投毒/记忆污染五大攻击面、ASR vs FRR 双轨 Pareto、HITL 确认链审计、Sandbagging 检测与六大沙箱作弊法医级排查 SOP。"
         },
         {
           "slug": "online-eval-harness-and-evalops",
           "title": "从离线到线上：Harness 解耦实验、统计排名模型、A/B 闭环与开源 EvalOps",
+          "shortTitle": "从离线评测到 A/B 实验",
           "blurb": "Model×Harness 因子分解、Cluster Bootstrap 与 BH-FDR、Bradley-Terry 排名、Krippendorff α/Dawid-Skene、OOC 与 CUPED 线上闭环及开源工具栈。"
         },
         {
           "slug": "agent-eval-empirical-guide",
           "title": "Agent 大评测实践指南：一门纯粹的实践学科",
+          "shortTitle": "Agent 评测实践指南",
           "blurb": "精读「葬AI × 凯一」一线实战长文：强耦合不确定性、Compression vs Steer、先定维度再出题、可观测性与动态快照双轨、Harness 共生演化与“斩杀线”失真批判。"
         }
       ]
@@ -119,42 +232,50 @@
     {
       "id": "rubric-rl",
       "name": "Rubric RL · 细则驱动后训练",
+      "tagLine": "怎样把开放题的评分细则变成训练奖励？",
       "desc": "从可验证奖励（RLVR）走向开放域对齐：Rubric 生成、奖励建模、动态演化、Token 级归因与业务落地。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "foundations-and-judge-paradigm",
           "title": "从开放域评测到 Rubric-as-Reward：原理、Judge 缺陷与基准图谱",
+          "shortTitle": "开放题的评分细则",
           "blurb": "LLM-as-a-Judge 五大固有缺陷与 IPI/TOV 治本、Rubric 三种形式与五步设计法、HealthBench/ResearchRubrics/RubricBench 图谱。"
         },
         {
           "slug": "rar-and-post-training",
           "title": "Rubric-as-Reward 后训练核心范式：RaR、锚点、脚手架与自举",
+          "shortTitle": "用评分细则做后训练",
           "blurb": "RLVR 统一为 RaR 特例、显式/隐式聚合与 Judge 尺度效应、Rubicon 万级锚点、RuscaRL 探索脚手架与指导衰减、RIFL 与 Self-Rewarding。"
         },
         {
           "slug": "generation-and-reward-modeling",
           "title": "Rubric 自动化生成、质量控制与防过优化奖励建模",
+          "shortTitle": "自动生成与筛选评分细则",
           "blurb": "五条生成路径、OpenRubrics/Auto-Rubric/CDRRM 对比驱动、OpenRS/RRD 白化去冗余/Qworld 无监督递归、Chasing the Tail 尾部防过优化。"
         },
         {
           "slug": "dynamic-agentic-and-token-attribution",
           "title": "动态演化、Agentic 上下文验证与 Token 级精细归因",
+          "shortTitle": "动态细则与 Token 级归因",
           "blurb": "Online Elicitation、DR Tulu (RLER) 与 RLCER 联合自演化、SWE Agent 上下文无执行验证、Rubrics to Tokens (RTT-GRPO) 样本内归一化。"
         },
         {
           "slug": "engineering-challenges-and-business-landing",
           "title": "工程挑战、反作弊治理与搜索/Agent 业务落地指南",
+          "shortTitle": "奖励作弊与搜索评测实战",
           "blurb": "四大工程瓶颈与 58% vs 85% 认知鸿沟、五类 Reward Hacking 攻防手册、搜索 Pointwise/Listwise 三阶段路线图与客服闭环实战。"
         },
         {
           "slug": "rubric-authoring-and-scoring-spec",
           "title": "工业级 Rubric 编写规范、计分口径与平台契约设计",
+          "shortTitle": "细则编写规范与计分口径",
           "blurb": "P0-P2 与八大审计规则、DCG vs 公式反例、得分点 v2/UX 双层/可读性四大口径、判官盲分与冻结趋势线 Hash。"
         },
         {
           "slug": "agent-skill-rubric-eval-flywheel",
           "title": "从静态打分到工程飞轮：约定驱动的 Agent Skill Rubric 评测实战",
+          "shortTitle": "Agent 技能评测实战",
           "blurb": "约定驱动 + 双引擎、14 维二元 Rubric 与金标四大暗坑、入口/出口/记忆三大硬骨头与测量自指批判。"
         }
       ]
@@ -162,57 +283,68 @@
     {
       "id": "evals-book",
       "name": "Evals 精读 · 《Evals for AI Engineers》系统深解与工程拓展",
+      "tagLine": "逐章拆解书中的评测方法，补上推导和代码",
       "desc": "基于 Shreya Shankar & Hamel Husain（O'Reilly, 2026）全书十二章的深度精读、数学推导、可运行代码与前沿广度拓展：贯通 Three Gulfs 与 Analyze–Measure–Improve 全生命周期。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "foundations-three-gulfs-and-setups",
           "title": "01 · 基石篇：三大鸿沟、评测生命周期与 Agent 评测设定（Ch 1–2）",
+          "shortTitle": "评测的三大鸿沟与生命周期",
           "blurb": "Air Canada 幻觉判例、Three Gulfs（理解/规范/泛化鸿沟）、Analyze–Measure–Improve 闭环、Agent 五大组件、Prompt 七要素与绝对/对比评测范式，拓展至 EDD 与 Spec 工程。"
         },
         {
           "slug": "error-analysis-open-axial-coding",
           "title": "02 · 错误分析篇：扎根理论、维度元组、开放编码与主轴编码（Ch 3）",
+          "shortTitle": "从失败案例中归纳错误类型",
           "blurb": "冷启动维度元组生成、Open Coding 与 Axial Coding 构建互斥失败分类法、二元失败矩阵与首因归因，拓展至组合测试覆盖与长尾根因树。"
         },
         {
           "slug": "collaborative-eval-iaa-and-alignment",
           "title": "03 · 协作评测篇：标注一致性（κ / α）、对齐会议与防漂移治理（Ch 4）",
+          "shortTitle": "多人标注与一致性检验",
           "blurb": "独裁专家 vs 多人协作、百分比一致性陷阱、Cohen's κ / Krippendorff's α 推导与代码、对齐会议 SOP、锚点集防漂移与反合成合谋，拓展至 Gwet's AC1 与 Dawid–Skene。"
         },
         {
           "slug": "automated-evaluators-and-bias-correction",
           "title": "04 · 自动评测器篇：LLM-as-Judge 校准与有偏裁判统计校正（Ch 5）",
+          "shortTitle": "自动裁判的校准与偏差修正",
           "blurb": "参考/无参考指标、规则 vs Judge 选型、三集划分、Rogan–Gladen 偏差校正与 judgy Bootstrap 置信区间、群组指标，拓展至联合双层 Bootstrap、Delta 法与 PPI/MultiPPI。"
         },
         {
           "slug": "multi-turn-conversation-eval",
           "title": "05 · 多轮对话评测篇：三层粒度、记忆四维、前缀回放与用户模拟器（Ch 6）",
+          "shortTitle": "多轮对话与记忆评测",
           "blurb": "会话级/轮次级/连贯性与记忆四维（存储/检索/更新/过期）、前缀回放隔障、User Simulator 人设与终止条件、轮次分层与扰动测试，拓展至长程遗忘与 LoCoMo/LongMemEval。"
         },
         {
           "slug": "rag-evaluation-retrieval-and-generation",
           "title": "06 · RAG 评测篇：合成 QA、检索排序指标、分块网格与生成忠实度（Ch 7）",
+          "shortTitle": "RAG 检索与生成评测",
           "blurb": "两阶段检索、困难合成 QA 生成与过滤、P@k/R@k/MRR/DCG/NDCG 数学与代码、Chunk Size×Overlap 网格优化、幻觉/遗漏/误解解耦，拓展至 Hybrid+RRF、Contextual Retrieval 与 Agentic RAG。"
         },
         {
           "slug": "tool-use-agents-and-adversarial-eval",
           "title": "07 · 工具与复杂 Agent 篇：四阶段拆解、状态转移失败热力图与对抗安全（Ch 8）",
+          "shortTitle": "工具调用失败分析",
           "blurb": "代理谱系、选工具→生参数→执行→消化四阶段评测、Transition Failure Heatmap 定位瓶颈、图像/长文/PDF 复杂输入与对抗安全，拓展至 MCP 规模衰减与沙箱取证。"
         },
         {
           "slug": "cicd-monitoring-and-flywheel",
           "title": "08 · CI/CD 与飞轮篇：回归安全网、线上监控、护栏与持续演进（Ch 9）",
+          "shortTitle": "回归测试与线上监控",
           "blurb": "LLM 与传统 ML CI/CD 差异、黄金集门禁、模型升级后精简过期 Prompt、异步采样评测 vs 同步 Guardrails、Judge Drift 与改进飞轮，拓展至 Shadow/Canary 与 OOC/CUPED。"
         },
         {
           "slug": "human-review-interfaces-and-trace-eda",
           "title": "09 · 人工评审与 Trace 探索篇：定制 UI、EvalGen/DocWrangler 与聚类分析（Ch 10–11）",
+          "shortTitle": "人工评审与执行轨迹分析",
           "blurb": "Nielsen 可用性原则迁移、EvalGen 标准漂移与 DocWrangler 案例、随机/不确定性/失败驱动抽样、Trace 聚类/语义检索与 AI Coding 辅助分析，拓展至 UMAP+HDBSCAN 与防聚类幻觉。"
         },
         {
           "slug": "improving-agents-accuracy-cost-cascades",
           "title": "10 · 系统化优化篇：准确率三档阶梯、KV 缓存复用与模型级联（Ch 12）",
+          "shortTitle": "缓存复用与模型级联",
           "blurb": "低/中/高投入准确率优化阶梯、Token 压缩与 YAML、KV Cache 前缀复用、蒸馏、Model Cascades（Oracle/Proxy、Logprobs vs Verbalized、离线校准代码）与 Routing 决策矩阵，拓展至 DSPy/GEPA、FrugalGPT/RouteLLM 与后训练衔接。"
         }
       ]
@@ -220,52 +352,62 @@
     {
       "id": "evalways",
       "name": "EvalWays · 全模态与 Agent 评测方法论全景",
+      "tagLine": "对话、视频和世界模型，各自该怎么测？",
       "desc": "覆盖模型前置原理与综合入门、评测科学性与 LLM-as-Judge、业务适配与线上数据回流、可信与幻觉治理、Agent/AI4SE/客服专项，以及视频/图像/语音/音乐/世界模型全模态的 15 专题评测方法论全景精解。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "foundations-and-getting-started",
           "title": "01 · 基石篇：模型原理前置与大模型评测入门全景",
+          "shortTitle": "从模型原理看评测难点",
           "blurb": "Transformer/Agent/MLLM 底层机制与评测难点映射、目标界定四维坐标系、What–Where–How 方法论全景、IRT 校准与四层归因排查清单。"
         },
         {
           "slug": "evaluation-science-and-judge",
           "title": "02 · 科学性篇：统计可信度、降本效率与 LLM-as-Judge 体系",
+          "shortTitle": "统计可信度与自动评分",
           "blurb": "temperature=0 非确定性根因、ICC 与功效重复次数公式、MultiPPI 校准与置信序列早停、Prompt/SFT 裁判路线、四大偏差抑制与 Meta-Eval。"
         },
         {
           "slug": "general-to-business-and-data-flywheel",
           "title": "03 · 工程闭环篇：从通用评测到业务适配与线上数据回流",
+          "shortTitle": "从业务日志构建评测集",
           "blurb": "通用指标失灵机理、需求/标准/口径三步适配与四级评测资产沉淀；线上日志靶向选样、轨迹防泄露清洗、SMART 采样与沙盒环境重建。"
         },
         {
           "slug": "trustworthiness-hallucination-and-reliability",
           "title": "04 · 可信性篇：大模型幻觉机理、人类偏好陷阱与可靠性评测",
+          "shortTitle": "模型幻觉与迎合行为",
           "blurb": "五类幻觉谱系、三大成因与 FactScore/SelfCheckGPT/CoVe；“人类喜欢≠可靠”机理与迎合（Sycophancy）五大评测范式及缓解平衡。"
         },
         {
           "slug": "agent-harness-memory-and-long-horizon",
           "title": "05 · Agent 评测篇：方法论全景、Harness/记忆外延与长程真实工作",
+          "shortTitle": "长程 Agent 任务评测",
           "blurb": "结果/过程/风控三维空间、Harness 载体与基础设施噪声、记忆改写行动与六类投毒、长程异步并发与身份权限、DIVERT/DoVer 分支干预回放。"
         },
         {
           "slug": "ai4se-and-customer-service",
           "title": "06 · 垂类应用篇：AI4SE 软件工程与智能客服评测体系",
+          "shortTitle": "软件工程与智能客服评测",
           "blurb": "AI4SE 八环节研发图谱、ODC 缺陷与连续开发三基准（Dialogue-SWEBench/PatchDiff/SlopCodeBench）；智能客服全双工语音、情绪合规与置信度闭环。"
         },
         {
           "slug": "video-multimodal-understanding-gen-and-sampling",
           "title": "07 · 视频评测篇：多模态演进、理解/生成方法论与时间证据采样",
+          "shortTitle": "视频理解与生成评测",
           "blurb": "I3D 至 VABench 八大演进里程碑、L1–L4 视频理解防捷径与三类 Judge、VBench-2.0/VideoScore2 生成五级路径、四类时间证据与抽帧策略自验证。"
         },
         {
           "slug": "image-voice-and-music-multimodal",
           "title": "08 · 视听叙事篇：连续视觉叙事、语音交互 L1–L3 与音乐生成评测",
+          "shortTitle": "视觉叙事、语音与音乐评测",
           "blurb": "连续视觉叙事六大支柱（OCCM/STG/阅读节奏）、语音交互 L1–L3 分级与全双工时机（TurnBench）、音乐理解/局部编辑/人机共创与 TuneJury/MusicRL。"
         },
         {
           "slug": "world-model-evaluation",
           "title": "09 · 世界模型篇：从“纸上谈兵”到物理交互与四层评测框架",
+          "shortTitle": "世界模型的交互评测",
           "blurb": "世界模型 vs LLM vs 视频生成技术边界、3D/实时交互/具身智驾三大路线与 VLA、L1–L4 四层递进框架、六大基准域及工程汇报四条铁律。"
         }
       ]
@@ -273,27 +415,32 @@
     {
       "id": "training",
       "name": "大模型训练 · 数据合成、预训练与后训练",
+      "tagLine": "从准备训练数据到微调和强化学习",
       "desc": "贯通 Pre-training 基础架构、多阶段数据合成工厂、SFT 数据工程与配比、以及 GRPO / Online DPO / On-policy 蒸馏等后训练深度实践。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "llm-training-panorama",
           "title": "大模型训练全景：预训练四步、Transformer 与后训练三阶火箭",
+          "shortTitle": "从预训练到后训练",
           "blurb": "两阶段七节点训练管线、Transformer 注意力与 QKV 机制、3H 对齐、开源成本与模型实践对比、四大常见认知误区与多模态三步统一架构。"
         },
         {
           "slug": "llm-synthetic-data-panorama",
           "title": "大模型数据合成全景：生成方法、训练阶段映射与企业级数据工厂",
+          "shortTitle": "合成数据的生成与筛选",
           "blurb": "七阶段闭环、五大高级合成范式、八大训练阶段（含 Mid-training）落点、五层评估与下游效用消融、八大风险治理与 0-1-3-6 个月落地路线。"
         },
         {
           "slug": "post-training-sft-and-data-art",
           "title": "后训练工程实践（上）：开源框架选型、SFT 数据配比与训练调参艺术",
+          "shortTitle": "SFT 数据配比与调参",
           "blurb": "11 大开源训练框架全景对比、SmolLM3 9.65 万条 SFT 黄金配比实录、7 种对话模板解剖、Baby Baselines、IFThink 与超参玄学实证。"
         },
         {
           "slug": "post-training-alignment-and-rl",
           "title": "后训练工程实践（下）：GRPO 工程陷阱、DAPO 与 On-Policy 蒸馏",
+          "shortTitle": "GRPO 与同策略蒸馏",
           "blurb": "GRPO Policy Lag 与异步化提速、/no_think 下的 Wait 奖赏作弊、DAPO 动态采样与截断长度定律、Online DPO / GOLD 跨分词器蒸馏。"
         }
       ]
@@ -301,27 +448,44 @@
     {
       "id": "judge-training",
       "name": "Judge 训练 · 裁判与生成式奖励模型",
+      "tagLine": "从偏好样本出发，训练并验证一个裁判模型",
       "desc": "从偏好与 Critique 去偏数据工厂、轻量专用裁判 SFT/DPO 蒸馏，到基于 GRPO/RLVR 的推理型裁判（DeepSeek-GRM / J1 / RM-R1）与在线 RL 双速协同部署。",
       "overview": "overview.md",
+      "routes": [
+        {
+          "id": "judge",
+          "name": "从零训练裁判模型",
+          "slugs": [
+            "data-synthesis-and-debiasing",
+            "sft-dpo-judge-distillation",
+            "reasoning-judges-and-rl-training",
+            "architecture-benchmarks-and-serving"
+          ]
+        }
+      ],
       "steps": [
         {
           "slug": "data-synthesis-and-debiasing",
           "title": "裁判训练数据工程：偏好与 Critique 合成、六类偏置与难负例挖掘",
+          "shortTitle": "裁判训练数据与去偏",
           "blurb": "为什么字数也能提供训练信号？从 RM-Bench 的风格配对出发，整理偏好数据清洗、评语合成和难负例构造方法。"
         },
         {
           "slug": "sft-dpo-judge-distillation",
           "title": "轻量专用裁判微调：从 SFT 评语蒸馏到 DPO 自博弈迭代",
+          "shortTitle": "SFT 评语蒸馏与 DPO",
           "blurb": "JudgeLM 参考随机丢弃防盲从、Prometheus 2 单点与成对线性权重融合、Self-Taught Evaluators 零人工自举（75.4→88.3）、Con-J/CLoud 与 Logprob 连续分平滑。"
         },
         {
           "slug": "reasoning-judges-and-rl-training",
           "title": "推理型裁判与 RL 训练：用 GRPO / RLVR 锻造 CoT 生成式奖励模型",
+          "shortTitle": "推理型裁判的强化学习",
           "blurb": "突破事后找补伪思维链、DeepSeek-GRM（SPCT + MetaRM 32 路过滤投票）、J1 双向位置一致 GRPO 与 PwS 输出头、RM-R1 细则链路由及五大 RL 坍塌急救处方。"
         },
         {
           "slug": "architecture-benchmarks-and-serving",
           "title": "架构选型、元评测基准与生产级部署：从 RewardBench 2 到在线 RL 协同",
+          "shortTitle": "裁判选型、评测与部署",
           "blurb": "五大奖励架构选型矩阵、RewardBench 2（四选一）/RM-Bench/JudgeBench 与 Best-of-N 过优化压测、SGLang/vLLM 前缀缓存及快慢双环在线蒸馏。"
         }
       ]
@@ -329,32 +493,38 @@
     {
       "id": "ray-verl",
       "name": "Ray 与 veRL · 分布式数据与 RL 训练基建",
+      "tagLine": "看多模态数据和训练任务如何在集群中运行",
       "desc": "以 Ray Core 与 Object Store 为统一底座，打通千亿级多模态数据流（Ray Data / Daft / 视频 Pipeline）与多角色分布式强化学习引擎（veRL / HybridFlow）。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "ray-architecture-core-and-serve",
           "title": "Ray 分布式计算底座：分层架构、Core 原语、Ray vs Spark 与 Ray Serve",
+          "shortTitle": "Ray 分布式计算基础",
           "blurb": "Master-Slave 与集群配置红线、Task/Actor/PG 原语与逻辑资源非隔离本质、异构流水线对比、Serve 三层控制环及 31 万视频迁百机实战。"
         },
         {
           "slug": "ray-data-internals-and-best-practices",
           "title": "Ray Data 深度解析：执行计划、流式引擎、企业级容错与 14 条最佳实践",
+          "shortTitle": "Ray Data 调度与容错",
           "blurb": "Logical→Physical DAG 与算子融合、StreamingExecutor 调度环、潮汐抢占三件套容错、小 Block Inline RPC OOM 暗坑与 14 条调参铁律。"
         },
         {
           "slug": "multimodal-data-engines-and-video-pipelines",
           "title": "大规模多模态数据处理：异构引擎融合架构与视频 Pipeline 工程实战",
+          "shortTitle": "大规模视频处理流水线",
           "blurb": "Ray Data/RayDP/Daft/Core 五路线横评、Unified DSL + Coordinator、PG 强隔离防逃逸、BatchMapper 10× 提速与 571h 视频多卡压测账本。"
         },
         {
           "slug": "verl-architecture-and-hybridflow",
           "title": "veRL（HybridFlow）源码级架构深潜：混合控制器、引擎抽象、Rollout 与权重同步",
+          "shortTitle": "veRL 架构与权重同步",
           "blurb": "HybridFlow 十大论文概念到源码映射、RayPPOTrainer 主循环与 old_log_prob 重算机理、FSDP2/VeOmni/Megatron 对比及四步权重同步协议。"
         },
         {
           "slug": "verl-grpo-training-and-tuning-guide",
           "title": "veRL + GRPO 分布式强化学习实战：算力账本、显存并行调优、实验剖析与排障手册",
+          "shortTitle": "分布式 GRPO 训练与排障",
           "blurb": "三层 Batch 与在线度公式、16×A100 耗时账本（Rollout 占 76%–85%）、OOM 七步止血法、GSM8K Token 级概率比显微镜与 12 类故障排障。"
         }
       ]
@@ -362,37 +532,44 @@
     {
       "id": "aigc",
       "name": "AIGC · 视觉生成与工程落地",
+      "tagLine": "从图像生成原理到短剧、广告和直播制作",
       "desc": "从扩散/Flow Matching 底层原理与训练加速，到图生视频协同、原生 RGBA 资产与意图驱动营销闭环。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "image-gen-principles-and-architectures",
           "title": "图像生成基石原理与架构演进：扩散模型、Flow Matching 到 DiT/自回归",
+          "shortTitle": "图像生成模型的演进",
           "blurb": "DDPM/DDIM/Score/ODE-SDE 数学脉络、采样器调优与 CFG、Flow Matching 直线流革命、SD→SDXL→SD3 MMDiT 与 Infinity 视觉自回归。"
         },
         {
           "slug": "image-gen-training-serving-and-business",
           "title": "图像生成训练工程、推理加速与商业化落地全景",
+          "shortTitle": "图像模型训练与推理加速",
           "blurb": "五阶工业数据工厂与 Defect-aware 过滤、PT→CT→SFT→Diffusion-DPO/Flow-GRPO 后训练全链、五层推理加速（FP8/稀疏/蒸馏）与 2C/2B 架构哲学。"
         },
         {
           "slug": "video-production-pipelines",
           "title": "图生视频协同与短剧/广告全链路视频生产工程",
+          "shortTitle": "图生视频与短剧制作",
           "blurb": "生图锚定生视频 10 大修复模式、5 步 HITL 短剧管线、DiT 擦字幕、高光智剪、本地化与 ROI 裁剪降本。"
         },
         {
           "slug": "native-rgba-and-aigc-engineering",
           "title": "原生 RGBA 透明通道生成与新一代视频模型工程师范式",
+          "shortTitle": "原生 RGBA 透明通道生成",
           "blurb": "Direct RGBA I2V 与可见度稀疏路由、Qwen-Image-Layered 与 RGBA VAE、分段上下文管理与工程师能力边界。"
         },
         {
           "slug": "marketing-aigc-strategy-engine",
           "title": "意图驱动的泛营销 AIGC 智能表达策略引擎",
+          "shortTitle": "按用户意图生成营销内容",
           "blurb": "离线生成+在线确定性 Serving、端智能优先级、6.33× 聚类压缩与 TPM 算账、6 层闸门与 5 级优胜劣汰闭环。"
         },
         {
           "slug": "aigc-vertical-apps-and-rd-panorama",
           "title": "场景化 AIGC 生产实战：激励视频拼接、直播数字分身与研发落地全景",
+          "shortTitle": "激励视频与直播数字分身",
           "blurb": "KOC/UGC 四段拼接与异化词校验、5s vs 30min 直播数字分身权衡、AI 研发 97% 渗透实证与 MCP 标准化。"
         }
       ]
@@ -400,17 +577,20 @@
     {
       "id": "agentic-eng",
       "name": "Agentic · 人机协同、评审基建与认知治理",
+      "tagLine": "当 AI 接手写代码，人该如何审查和判断？",
       "desc": "当 AI 接管 90% 的代码生成后，工程组织如何重构 Code Review 闭环，个体又如何在顺滑的 Agent 工作流中守住批判性思维与问责边界。",
       "overview": "overview.md",
       "steps": [
         {
           "slug": "claude-code-review-at-scale",
           "title": "当 AI 写出 90% 的代码：Claude Code 团队的规模化 Code Review 工程体系",
+          "shortTitle": "AI 生成代码的规模化评审",
           "blurb": "基于 Addy Osmani 与 Anthropic 团队实战：双边人工成本、6+1 纵深防御、CLAUDE.md/REVIEW.md 规范、事故即 Eval 与 50 轮死循环收敛治理。"
         },
         {
           "slug": "critical-thinking-with-agents",
           "title": "当 Agent 接管执行后，如何守住人类的批判性思维与问责边界",
+          "shortTitle": "人机协作中的判断与问责",
           "blurb": "基于 Addy Osmani 长文精解：认知卸载→推诿→投降光谱、四大隐性债务、验证投降与绿灯幻觉、双向放大 Prompt、品味复利与监督悖论。"
         }
       ]

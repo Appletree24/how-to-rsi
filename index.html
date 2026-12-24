@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>窥天录 · Celestial Log</title>
-<meta name="description" content="窥天录 · Celestial Log — mechanisms, evaluation, experiments and ideas.">
+<meta name="description" content="窥天录 · Celestial Log — AI 评测、模型训练与智能体工程的个人笔记。">
 <meta name="theme-color" content="#f3efe6">
 <script>
 (function () {
@@ -29,20 +29,21 @@
       <span class="brand-name">Celestial <em>Log</em></span>
       <span class="brand-cn" aria-hidden="true">窥天录</span>
     </a>
-    <nav class="nav" id="nav" aria-label="Sections"></nav>
+    <nav class="nav" id="nav" aria-label="站点导航"></nav>
+    <button type="button" id="focus-mode" aria-pressed="false" hidden>专注阅读</button>
     <div class="search" id="search" role="search">
       <label class="search-field">
         <span class="search-ico" aria-hidden="true"></span>
-        <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-results" placeholder="Search notes" aria-label="Search notes" autocomplete="off" spellcheck="false">
+        <input id="q" type="search" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="q-results" placeholder="搜索笔记" aria-label="搜索笔记" autocomplete="off" spellcheck="false">
       </label>
-      <button type="button" id="q-clear" aria-label="Clear search" hidden>Clear</button>
+      <button type="button" id="q-clear" aria-label="清空搜索" hidden>清空</button>
       <div class="search-popup" id="q-popup" hidden>
         <div id="q-results" role="listbox" aria-label="Search results"></div>
         <p id="q-empty" role="status" hidden>No matches found.</p>
       </div>
     </div>
-    <button class="icon-btn" id="theme" type="button" aria-label="Toggle light / dark theme"><span class="ico-theme"></span></button>
-    <button class="icon-btn menu-btn" id="menu" type="button" aria-label="Menu" aria-expanded="false"><span></span><span></span></button>
+    <button class="icon-btn" id="theme" type="button" aria-label="切换明暗主题"><span class="ico-theme"></span></button>
+    <button class="icon-btn menu-btn" id="menu" type="button" aria-label="打开菜单" aria-controls="side" aria-expanded="false"><span></span><span></span></button>
   </div>
   <div id="read"></div>
 </header>
@@ -775,68 +776,240 @@
     }).join('') + '</div></div>';
   }
 
-  // ---------- edition layout (home) ----------
-  // hero index: one numbered row per section, jumping to its block below
-  function edIndex(mods) {
-    return '<nav class="ed-index" id="index" aria-label="In this edition">' +
-      '<div class="ed-index-label"><span>In this edition</span><span>' + pad(mods.length) + '</span></div>' +
-      mods.map(function (m, i) {
-        return '<a href="/#sec-' + m.id + '"><span class="n">' + pad(i + 1) + '</span>' +
-          '<span class="t">' + esc(m.name) + '</span><span class="a">↓</span></a>';
-      }).join('') + '</nav>';
-  }
+  // ---------- edition & reading routes ----------
+  var TRACK_KEY = 'celestial-log.resume';
+  var currentTrack = '';
+  var requestId = 0;
+  var datesReady;
+  var homeLinks = [
+    ['picks', '精选笔记'], ['recent', '最近更新'], ['paths', '阅读路线'],
+    ['index', '专题索引'], ['about', '关于']
+  ];
 
-  function edItems(data, m) {
-    if (m.steps && m.steps.length) {
-      return m.steps.map(function (s) {
-        return { href: '/' + m.id + '/' + s.slug, title: s.title, blurb: s.blurb, go: 'Read note' };
-      });
-    }
-    return childrenOf(data, m).map(function (c) {
-      return { href: '/' + c.id, title: c.name, blurb: c.desc, go: 'Open topic' };
+  function sectionName(m) { return m.name.split(' · ')[0]; }
+  function noteName(note) { return note.shortTitle || note.title; }
+  function notePath(m, note) { return m.id + '/' + note.slug; }
+  function noteLink(m, note, track) {
+    return routeUrl(notePath(m, note)) + (track ? '?track=' + encodeURIComponent(track) : '');
+  }
+  function resolveNote(data, path) {
+    var split = path.lastIndexOf('/');
+    var mod = findMod(data, path.slice(0, split));
+    if (!mod || mod.hidden) return null;
+    var note = mod.steps.find(function (s) { return s.slug === path.slice(split + 1); });
+    return note && { mod: mod, note: note };
+  }
+  function trackFor(mod, key, note) {
+    return (mod.routes || []).find(function (r) {
+      return r.id === key && (!note || r.slugs.includes(note.slug));
     });
   }
+  function readBookmark(data, key) {
+    try {
+      var saved = JSON.parse(localStorage.getItem(key));
+      if (!saved || typeof saved.path !== 'string') return null;
+      var entry = resolveNote(data, saved.path);
+      if (!entry) return null;
+      var track = trackFor(entry.mod, saved.track, entry.note);
+      entry.href = noteLink(entry.mod, entry.note, track && track.id) +
+        (saved.anchor ? '#' + encodeURIComponent(saved.anchor) : '');
+      return entry;
+    } catch (err) { return null; }
+  }
+  function bookmark() {
+    if (!currentPath || !document.body.classList.contains('is-post') ||
+        !resolveNote(manifest, currentPath)) return;
+    if (location.pathname.replace(/^\/+|\/+$/g, '') !== currentPath) return;
+    var saved = JSON.stringify({ path: currentPath, track: currentTrack, anchor: spyCur });
+    if (!location.hash && history.replaceState) {
+      history.replaceState({ heading: spyCur }, '');
+    }
+    try {
+      localStorage.setItem(TRACK_KEY, saved);
+      if (currentTrack) localStorage.setItem(TRACK_KEY + '.' + currentTrack, saved);
+    } catch (err) {}
+  }
 
-  // one block per section: sticky heading on the left, every note as a card on the right
-  function edSection(data, m, i, total) {
-    var items = edItems(data, m);
-    return '<section class="ed" id="sec-' + m.id + '">' +
-      '<header class="ed-head">' +
-        '<div class="ed-num"><b>' + pad(i + 1) + '</b> / ' + pad(total) + '</div>' +
-        '<h2><a href="/' + m.id + '">' + esc(m.name) + '</a></h2>' +
-        '<p>' + esc(m.desc) + '</p>' +
-        '<a class="col-more" href="/' + m.id + '">' + plural(items.length, 'note') + ' · Open section →</a>' +
-      '</header>' +
-      '<div class="ed-items">' + items.map(function (it, j) {
-        return '<a class="ed-item" href="' + it.href + '">' +
-          '<span class="ed-item-n">' + pad(i + 1) + '.' + pad(j + 1) + '</span>' +
-          '<h3>' + esc(it.title) + '</h3>' +
-          (it.blurb ? '<p>' + esc(it.blurb) + '</p>' : '') +
-          '<span class="ed-item-go">' + it.go + ' <i>→</i></span>' +
-        '</a>';
-      }).join('') + '</div>' +
-      '<a class="ed-back" href="/#index">↑ Back to navigation</a>' +
-    '</section>';
+  function heading(label, en) {
+    return '<h2 class="edition-title">' + label + '<small lang="en">' + en + '</small></h2>';
+  }
+  function routeList(data, modules) {
+    return modules.map(function (m) {
+      return (m.routes || []).map(function (track) {
+        var notes = track.slugs.map(function (slug) {
+          return m.steps.find(function (s) { return s.slug === slug; });
+        }).filter(Boolean);
+        if (!notes.length) return '';
+        var saved = readBookmark(data, TRACK_KEY + '.' + track.id);
+        var at = saved ? notes.indexOf(saved.note) : -1;
+        var next = at < 0 ? noteLink(m, notes[0], track.id) : saved.href;
+        return '<div class="route-row"><details><summary>' + esc(track.name) +
+          '<small>' + notes.length + ' 篇</small></summary><ol>' +
+          notes.map(function (s) {
+            return '<li><a href="' + esc(noteLink(m, s, track.id)) + '">' + esc(noteName(s)) + '</a></li>';
+          }).join('') + '</ol></details><a class="start" href="' + esc(next) + '" aria-label="' +
+          esc(track.name) + (at < 0 ? '，开始阅读">开始' : '，继续阅读">继续 ' + (at + 1) + '/' + notes.length) +
+          ' →</a></div>';
+      }).join('');
+    }).join('');
+  }
+
+  function picks(data) {
+    return (data.picks || []).map(function (item, i) {
+      var entry = resolveNote(data, item.path);
+      if (!entry) return '';
+      return '<a class="pick" href="' + esc(routeUrl(item.path)) + '">' +
+        '<div class="pick-mark"><span>' + pad(i + 1) + '</span>' + esc(sectionName(entry.mod)) +
+        '<i aria-hidden="true">↗</i></div><h3>' + esc(item.title || noteName(entry.note)) + '</h3>' +
+        '<p>' + esc(item.summary || entry.note.blurb) + '</p></a>';
+    }).join('');
+  }
+
+  function recentRows(data, dates) {
+    return Object.keys(dates).filter(function (path) {
+      return resolveNote(data, path) && /^\d{4}-\d\d-\d\d$/.test(dates[path]);
+    }).sort(function (a, b) { return dates[b].localeCompare(dates[a]); }).slice(0, 5).map(function (path) {
+      var entry = resolveNote(data, path);
+      return '<a class="recent-row" href="' + esc(routeUrl(path)) + '"><time datetime="' + dates[path] +
+        '">' + dates[path].replace(/-/g, '.') + '</time><span>' + esc(noteName(entry.note)) + '</span>' +
+        '<small>' + esc(sectionName(entry.mod)) + '</small></a>';
+    }).join('');
+  }
+  function dates() {
+    function get(file) {
+      return fetch('/posts/' + file + '.json').then(function (r) {
+        if (!r.ok) throw new Error('No update history');
+        return r.json();
+      });
+    }
+    if (!datesReady) datesReady = get('recent').catch(function () {
+      return get('dates');
+    }).catch(function () { return {}; });
+    return datesReady;
+  }
+
+  function directory(top) {
+    return top.map(function (m, i) {
+      return '<div class="directory-row" id="sec-' + esc(m.id) + '"><a class="category" href="/' + esc(m.id) +
+        '"><span class="entry-num">' + pad(i + 1) + '</span><h3>' + esc(sectionName(m)) + '</h3>' +
+        '<small>' + m.steps.length + ' 篇 ↗</small></a><p>' + esc(m.tagLine || m.desc) + '</p>' +
+        '<ul>' + m.steps.slice(0, 3).map(function (s) {
+          return '<li><a href="' + esc(noteLink(m, s)) + '">' + esc(noteName(s)) + '</a></li>';
+        }).join('') + '</ul></div>';
+    }).join('');
+  }
+
+  function frontPage(data, doc, history) {
+    var top = topModules(data);
+    var count = top.reduce(function (n, m) { return n + m.steps.length; }, 0);
+    var resume = readBookmark(data, TRACK_KEY);
+    var recent = recentRows(data, history);
+    return '<section class="cover"><div class="cover-text">' +
+      '<div class="edition-label"><span>窥天录</span> AI RESEARCH NOTES</div>' +
+      '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : 'Celestial Log') + '</h1>' +
+      '<p class="deck">关于模型评测、训练与智能体工程的个人笔记。</p>' +
+      '<div class="cover-links">' +
+      (resume ? '<a href="' + esc(resume.href) + '">继续阅读 · ' + esc(noteName(resume.note)) + ' →</a>' :
+        '<a href="/#paths">按路线阅读 ↓</a>') +
+      '<a href="/#index">' + top.length + ' 个专题 · ' + count + ' 篇笔记</a></div></div>' +
+      '<div class="plate" aria-hidden="true"></div></section>' +
+      '<section id="picks">' + heading('精选笔记', 'Editor’s picks') +
+      '<div class="picks-grid">' + picks(data) + '</div></section>' +
+      '<div class="duet">' +
+      (recent ? '<section id="recent">' + heading('最近更新', 'Recent updates') + recent + '</section>' :
+        '<section id="recent">' + heading('最近更新', 'Recent updates') + '<p>暂时无法加载更新记录。</p></section>') +
+      '<section id="paths">' + heading('阅读路线', 'Reading paths') + routeList(data, top) + '</section></div>' +
+      '<section id="index">' + heading('专题索引', 'Collections') +
+      '<div class="directory">' + directory(top) + '</div></section>' +
+      '<section id="about">' + heading('关于窥天录', 'About') +
+      '<div class="note">' + doc.el.innerHTML + '<a href="https://github.com/Appletree24/how-to-rsi">GitHub ↗</a></div></section>';
   }
 
   function buildSearchEntries(data) {
     var entries = [];
-    function add(path, title, section, summary) {
-      entries.push({ href: routeUrl(path), title: title, section: section, summary: summary,
-        text: [title, section, summary].join(' ').toLowerCase() });
+    function add(path, title, shortTitle, section, summary) {
+      var titles = [title, shortTitle].join(' ').toLowerCase();
+      entries.push({
+        href: routeUrl(path), title: title, label: shortTitle || title, section: section,
+        summary: summary, titles: titles, meta: [titles, section, summary].join(' ').toLowerCase(),
+        parts: []
+      });
     }
     data.modules.forEach(function (mod) {
       if (mod.hidden) return;
-      add(mod.id, mod.name, '', mod.desc);
+      add(mod.id, mod.name, mod.shortTitle, '', mod.desc);
       (mod.steps || []).forEach(function (step) {
-        add(mod.id + '/' + step.slug, step.title, mod.name, step.blurb);
+        if (!step.hidden) add(mod.id + '/' + step.slug, step.title, step.shortTitle, mod.name, step.blurb);
       });
     });
     return entries;
   }
 
+  // Title/summary matches are available immediately, even without a build.
+  // The full text is downloaded once, only when a reader enters a query.
+  var searchState = 'idle';
+  function loadSearchIndex() {
+    if (searchState !== 'idle') return;
+    searchState = 'loading';
+    fetch('/posts/search-index.json', { cache: 'no-cache' }).then(function (res) {
+      if (!res.ok) throw new Error('Search index unavailable');
+      return res.json();
+    }).then(function (index) {
+      searchEntries.forEach(function (entry) {
+        entry.parts = (index[entry.href] || []).map(function (part) {
+          return {
+            anchor: part.anchor, heading: part.heading, text: part.text,
+            headingKey: part.heading.toLowerCase(), textKey: part.text.toLowerCase()
+          };
+        });
+      });
+      searchState = 'ready';
+    }).catch(function () {
+      searchState = 'unavailable';
+    }).finally(function () {
+      // Don't reopen a dismissed popup or move a keyboard selection.
+      if (!qPopup.hidden && activeResult < 0) updateSearch();
+    });
+  }
+
+  // One result per page. Prefer direct title and heading matches over mentions.
+  function findNotes(entries, query) {
+    var terms = query.toLowerCase().split(/\s+/);
+    var titles = [], headings = [], summaries = [], bodies = [];
+    entries.forEach(function (entry) {
+      var remaining = terms.filter(function (term) { return !entry.titles.includes(term); });
+      if (!remaining.length) { titles.push(entry); return; }
+      var missing = remaining.filter(function (term) { return !entry.meta.includes(term); });
+      var headingTerms = missing.length ? missing : remaining;
+      var part = entry.parts.find(function (p) {
+        return headingTerms.every(function (term) { return p.headingKey.includes(term); });
+      });
+      var bucket = headings;
+      if (!part) {
+        if (!missing.length) { summaries.push(entry); return; }
+        part = entry.parts.find(function (p) {
+          return missing.every(function (term) {
+            return p.textKey.includes(term) || p.headingKey.includes(term);
+          });
+        });
+        if (!part) return;
+        bucket = bodies;
+      }
+      var term = headingTerms.find(function (t) { return part.textKey.includes(t); });
+      var start = term ? Math.max(0, part.textKey.indexOf(term) - 25) : 0;
+      var snippet = (start ? '…' : '') + part.text.slice(start, start + 96) +
+        (part.text.length > start + 96 ? '…' : '');
+      bucket.push({
+        href: routeUrl(entry.href, part.anchor),
+        section: part.heading ? entry.label : entry.section,
+        title: part.heading || entry.title, summary: snippet
+      });
+    });
+    return titles.concat(headings, summaries, bodies);
+  }
+
   function updateSearch() {
-    var query = qInput.value.trim().toLowerCase();
+    var query = qInput.value.trim();
     var open = !!query && !!manifest;
     $('q-clear').hidden = !qInput.value;
     qPopup.hidden = !open;
@@ -847,23 +1020,19 @@
       qResults.replaceChildren();
       return;
     }
-    var terms = query.split(/\s+/);
-    function matches(text) {
-      return terms.every(function (term) { return text.includes(term); });
-    }
-    var titles = [], other = [];
-    searchEntries.forEach(function (entry) {
-      if (matches(entry.title.toLowerCase())) titles.push(entry);
-      else if (matches(entry.text)) other.push(entry);
-    });
-    qResults.innerHTML = titles.concat(other).map(function (entry, i) {
+    loadSearchIndex();
+    qResults.innerHTML = findNotes(searchEntries, query).map(function (entry, i) {
       return '<a class="search-result" id="q-option-' + i + '" role="option" aria-selected="false" tabindex="-1" href="' + esc(entry.href) + '">' +
-        '<small>' + esc(entry.section || 'Section') + '</small><strong>' + esc(entry.title) + '</strong>' +
+        '<small>' + esc(entry.section || '专题') + '</small><strong>' + esc(entry.title) + '</strong>' +
         (entry.summary ? '<span>' + esc(entry.summary) + '</span>' : '') + '</a>';
     }).join('');
-    $('q-empty').hidden = qResults.childElementCount > 0;
+    var empty = $('q-empty');
+    empty.hidden = qResults.childElementCount > 0;
+    empty.textContent = searchState === 'loading' ? '正在检索正文…' :
+      searchState === 'unavailable' ? '未找到匹配项，当前仅搜索标题和摘要。' : '未找到匹配项。';
     qPopup.scrollTop = 0;
   }
+
 
   function resetSearch() {
     qInput.value = '';
@@ -878,22 +1047,33 @@
           '<span class="idx-name">' + esc(s.title) + '</span>' +
           (s.blurb ? '<p class="idx-desc">' + esc(s.blurb) + '</p>' : '') +
         '</div>' +
-        '<span class="idx-meta">Read</span>' +
+        '<span class="idx-meta">阅读</span>' +
       '</a>';
     }).join('') + '</div>';
   }
 
-  function stepNav(mod, idx) {
-    var prev = mod.steps[idx - 1], next = mod.steps[idx + 1];
-    if (!prev && !next) return '';
-    var out = '<nav class="step-nav" aria-label="Previous / next">';
-    out += prev
-      ? '<a class="step-link prev" href="/' + mod.id + '/' + prev.slug + '"><small>← Previous</small><span>' + esc(prev.title) + '</span></a>'
-      : '<span></span>';
-    out += next
-      ? '<a class="step-link next" href="/' + mod.id + '/' + next.slug + '"><small>Next →</small><span>' + esc(next.title) + '</span></a>'
-      : '<span></span>';
-    return out + '</nav>';
+  function trackBanner(mod, track, step) {
+    if (!track) return '';
+    return '<div class="track-banner"><a href="/#paths">← ' + esc(track.name) + '</a><span>路线进度 ' +
+      (track.slugs.indexOf(step.slug) + 1) + ' / ' + track.slugs.length + '</span></div>';
+  }
+  function stepNav(mod, idx, track) {
+    var list = mod.steps;
+    if (track) {
+      idx = track.slugs.indexOf(list[idx].slug);
+      list = track.slugs.map(function (slug) { return mod.steps.find(function (s) { return s.slug === slug; }); });
+    }
+    var prev = list[idx - 1], next = list[idx + 1];
+    if (!prev && !next && !track) return '';
+    function link(step, direction, label) {
+      return '<a class="step-link ' + direction + '" href="' + esc(noteLink(mod, step, track && track.id)) +
+        '"><small>' + label + '</small><span>' + esc(noteName(step)) + '</span></a>';
+    }
+    return '<nav class="step-nav" aria-label="前后篇">' +
+      (prev ? link(prev, 'prev', '← 上一篇') : '<span></span>') +
+      (next ? link(next, 'next', track ? '沿路线继续 →' : '下一篇 →') :
+        track ? '<a class="step-link next" href="/#paths"><small>已到最后一篇</small><span>查看其他阅读路线 →</span></a>' : '<span></span>') +
+      '</nav>';
   }
 
   function readStats(el) {
@@ -903,7 +1083,7 @@
     var total = cjk + words;
     if (total < 300) return '';
     var min = Math.max(1, Math.round(cjk / 450 + words / 220));
-    return '<div class="art-meta"><span>' + min + ' min read</span><span>' + total.toLocaleString('en-US') + ' words</span></div>';
+    return '<div class="art-meta"><span>约 ' + min + ' 分钟</span><span>' + total.toLocaleString('en-US') + ' 字</span></div>';
   }
 
   function artHead(o) {
@@ -978,6 +1158,13 @@
       w.className = 'tbl';
       t.parentNode.insertBefore(w, t);
       w.appendChild(t);
+      w.tabIndex = 0;
+      w.setAttribute('role', 'region');
+      w.setAttribute('aria-label', '表格，可横向滚动');
+      var hint = document.createElement('div');
+      hint.className = 'table-hint';
+      hint.textContent = '左右滑动查看表格 ↔';
+      w.before(hint);
     });
 
     content.querySelectorAll('.prose a[href^="#/"]').forEach(function (a) {
@@ -991,7 +1178,7 @@
       }
     });
 
-    var base = routeUrl(currentPath);
+    var base = routeUrl(currentPath) + location.search;
     content.querySelectorAll('.prose h2[id], .prose h3[id]').forEach(function (h) {
       var a = document.createElement('a');
       a.className = 'h-anchor'; a.href = base + '#' + h.id;
@@ -999,7 +1186,7 @@
       h.appendChild(a);
     });
 
-    var blocks = content.querySelectorAll('.hero-top, .note, .stats, .ed-index, .ed-head, .ed-item, .sec-head, .col, .idx-row, .art-head > *, .prose, .step-nav');
+    var blocks = content.querySelectorAll('.cover-text, .plate, #picks, .duet, .art-head, .prose, .step-nav');
     blocks.forEach(function (el, i) {
       el.classList.add('rise');
       el.style.animationDelay = Math.min(i * 55, 660) + 'ms';
@@ -1018,60 +1205,69 @@
   }
 
   function outlineHtml(outline, base) {
-    return '<div class="side-label">On this page</div>' + outline.map(function (h) {
-      return '<a class="side-outline d' + h.depth + '" data-h="' + h.id + '" href="' + base + '#' + h.id + '">' + esc(h.text) + '</a>';
+    return '<div class="side-label">本文目录</div>' + outline.map(function (h) {
+      return '<a class="side-outline d' + h.depth + '" data-h="' + h.id + '" href="' + esc(base) + '#' + h.id + '">' + esc(h.text) + '</a>';
     }).join('');
   }
 
   function renderChrome(data, modId, slug, outline) {
-    var top = topModules(data);
-    var isOn = function (m) { return modId === m.id || (modId && modId.indexOf(m.id + '/') === 0); };
-    var navHtml = top.map(function (m) {
-      return '<a' + (isOn(m) ? ' class="on"' : '') + ' href="/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
+    var mod = modId && findMod(data, modId);
+    var links = homeLinks.map(function (pair) {
+      return '<a href="/#' + pair[0] + '">' + pair[1] + '</a>';
     }).join('');
-    var nav = $('nav');
-    nav.innerHTML = navHtml;
-    var activeLink = nav.querySelector('.on');
-    if (activeLink && nav.scrollWidth > nav.clientWidth) {
-      activeLink.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    }
-    $('foot-nav').innerHTML = top.map(function (m) {
-      return '<a href="/' + m.id + '">' + esc(m.name.split(' · ')[0]) + '</a>';
-    }).join('');
+    $('nav').innerHTML = links;
+    $('foot-nav').innerHTML = links;
 
-    var out = '<div class="side-group"><div class="side-label">Sections</div>';
-    top.forEach(function (m) {
-      out += '<a class="side-item' + (isOn(m) ? ' on' : '') + '" href="/' + m.id + '">' + esc(m.name) + '</a>';
-    });
-    out += '</div>';
-
-    var mod = modId ? findMod(data, modId) : null;
-    if (mod && mod.steps && mod.steps.length) {
-      out += '<div class="side-group"><div class="side-label">' + esc(mod.name.split(' · ')[0]) + '</div>';
-      mod.steps.forEach(function (s, i) {
-        out += '<a class="side-step' + (s.slug === slug ? ' on' : '') + '" href="/' + mod.id + '/' + s.slug + '">' +
-          '<span class="side-num">' + pad(i + 1) + '</span><span>' + esc(s.title) + '</span></a>';
-      });
-      out += '</div>';
+    var ol = outline && outline.length ? outlineHtml(outline, location.pathname + location.search) : '';
+    var chapters = '';
+    if (mod && mod.steps.length) {
+      chapters = '<div class="side-group"><a class="side-title" href="/' + mod.id + '">' + esc(sectionName(mod)) +
+        '<small>' + pad(mod.steps.length) + '</small></a>' + mod.steps.map(function (s, i) {
+          return '<a class="side-step' + (s.slug === slug ? ' on" aria-current="page"' : '"') +
+            ' title="' + esc(s.title) + '" href="' + esc(noteLink(mod, s, trackFor(mod, currentTrack, s) && currentTrack)) + '">' +
+            '<span class="side-num">' + pad(i + 1) + '</span><span>' + esc(noteName(s)) + '</span></a>';
+        }).join('') + '</div>';
     }
     if (mod) {
       var children = childrenOf(data, mod);
-      if (children.length) {
-        out += '<div class="side-group"><div class="side-label">Topics</div>';
-        children.forEach(function (c) {
-          out += '<a class="side-item" href="/' + c.id + '">' + esc(c.name) + '</a>';
-        });
-        out += '</div>';
-      }
+      if (children.length) chapters += '<div class="side-group">' +
+        children.map(function (c) { return '<a class="side-item" href="/' + c.id + '">' + esc(c.name) + '</a>'; }).join('') + '</div>';
     }
-    var ol = '';
-    if (modId && outline && outline.length) {
-      ol = outlineHtml(outline, routeUrl(modId + (slug ? '/' + slug : '')));
-      out += '<div class="side-group g-outline">' + ol + '</div>';
-    }
-    side.innerHTML = out;
+
+    var sections = '<div class="drawer-links">' + links + '</div><div class="side-label">全部专题</div>' +
+      topModules(data).map(function (m) {
+        return '<a class="side-item' + (modId === m.id ? ' on' : '') + '" href="/' + m.id + '">' +
+          esc(sectionName(m)) + '</a>';
+      }).join('');
+    var panels = [];
+    if (ol) panels.push(['outline', '本文目录', ol]);
+    if (chapters) panels.push(['chapters', '本栏文章', chapters]);
+    panels.push(['sections', '全站', sections]);
+    side.innerHTML = '<div class="drawer-tabs">' + panels.map(function (p, i) {
+      return '<button type="button" data-panel="' + p[0] + '" aria-controls="panel-' + p[0] +
+        '" aria-pressed="' + (i === 0) + '">' + p[1] + '</button>';
+    }).join('') + '</div>' + panels.map(function (p, i) {
+      return '<div id="panel-' + p[0] + '" class="drawer-panel' + (i ? '' : ' selected') + '">' + p[2] + '</div>';
+    }).join('');
+    side.scrollTop = 0;
     tocEl.innerHTML = ol;
+    $('focus-mode').hidden = !mod;
+    if (!mod) setFocusMode(false);
   }
+
+  function selectPanel(button) {
+    side.querySelectorAll('[data-panel]').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b === button));
+    });
+    side.querySelectorAll('.drawer-panel').forEach(function (panel) {
+      panel.classList.toggle('selected', panel.id === button.getAttribute('aria-controls'));
+    });
+    side.scrollTop = 0;
+  }
+  side.addEventListener('click', function (e) {
+    var tab = e.target.closest('[data-panel]');
+    if (tab) selectPanel(tab);
+  });
 
   // ---------- routing ----------
   function decodeAnchor(s) {
@@ -1114,44 +1310,46 @@
   }
 
   function scrollToAnchor(anchor, smooth) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) smooth = false;
     if (!anchor) { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); return; }
     var el = document.getElementById(anchor);
     if (el) el.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+    else window.scrollTo(0, 0);
   }
 
-  function navigate(path, anchor) {
+  function navigate(path, anchor, track) {
+    closeDrawer();
     resetSearch();
     if (searchEl.contains(document.activeElement)) document.activeElement.blur();
     var cleanPath = (path || '').replace(/^\/+|\/+$/g, '');
-    var targetUrl = routeUrl(cleanPath, anchor || '');
-    if (cleanPath === currentPath) {
-      if (history && history.pushState && (location.pathname + location.hash) !== targetUrl) {
+    var query = track ? '?track=' + encodeURIComponent(track) : '';
+    var targetUrl = routeUrl(cleanPath) + query + (anchor ? '#' + encodeURIComponent(anchor) : '');
+    if (history && history.pushState) {
+      if (location.pathname + location.search + location.hash !== targetUrl) {
         history.pushState(null, '', targetUrl);
       }
-      scrollToAnchor(anchor, true);
-      return;
-    }
-    if (history && history.pushState) {
-      history.pushState(null, '', targetUrl);
       render();
     } else {
       location.href = targetUrl;
     }
   }
 
-  function render() {
+  function render(event) {
+    var id = ++requestId;
+    var trackId = new URLSearchParams(location.search).get('track') || '';
     var loc = parseLocation();
     var path = loc.path;
-    var anchor = loc.anchor;
+    var anchor = loc.anchor || (event && event.type === 'popstate' && event.state && event.state.heading);
     var parts = path ? path.split('/') : [];
     resetSearch();
     closeDrawer();
     closeDiagramModal();
 
     // in-page anchor: no refetch, no re-render
-    if (path === currentPath) { scrollToAnchor(anchor, true); return; }
+    if (path === currentPath && currentTrack === trackId) { scrollToAnchor(anchor, true); return; }
 
     getManifest().then(function (data) {
+      if (id !== requestId) return;
       var modId = null, slug = null;
       if (parts.length === 0) {
         modId = null;
@@ -1170,28 +1368,14 @@
 
       // home
       if (!modId) {
-        return fetchMd('/posts/home.md').then(function (md) {
-          var doc = parse(md);
-          var top = topModules(data);
-          var notes = top.reduce(function (n, m) { return n + (m.steps || []).length; }, 0);
+        return Promise.all([fetchMd('/posts/home.md'), dates()]).then(function (values) {
+          if (id !== requestId) return;
           currentPath = path;
+          currentTrack = '';
+          setContent(frontPage(data, parse(values[0]), values[1]), 'home');
           renderChrome(data, null, null);
-          setContent(
-            '<section class="hero">' +
-              '<div class="hero-top"><span>' + plural(top.length, 'section') + '</span>' +
-                '<span><i></i>窥天录 · Celestial Log</span><span>' + plural(notes, 'note') + '</span></div>' +
-              '<div class="hero-grid"><div class="hero-main">' +
-                '<h1 class="mast">' + mastHtml(doc.title ? doc.title.text : 'Celestial Log') + '</h1>' +
-                (doc.hasBody ? '<div class="note">' + doc.el.innerHTML + '</div>' : '') +
-                '<dl class="stats">' +
-                  '<div><dt>' + pad(top.length) + '</dt><dd>' + (top.length === 1 ? 'section' : 'sections') + '</dd></div>' +
-                  '<div><dt>' + pad(notes) + '</dt><dd>' + (notes === 1 ? 'note' : 'notes') + '</dd></div>' +
-                '</dl>' +
-              '</div>' + edIndex(top) + '</div>' +
-            '</section>' +
-            top.map(function (m, i) { return edSection(data, m, i, top.length); }).join(''),
-            'home');
           spyHeads = [];
+          spyCur = null;
           document.title = SITE;
         });
       }
@@ -1203,6 +1387,8 @@
       if (!slug || slug + '.md' === mod.overview) {
         var overview = mod.overview ? fetchMd('/posts/' + mod.id + '/' + mod.overview) : Promise.resolve('');
         return overview.then(function (md) {
+          if (id !== requestId) return;
+          currentTrack = '';
           var doc = parse(md);
           var children = childrenOf(data, mod);
           var steps = mod.steps || [];
@@ -1218,8 +1404,9 @@
               lede: doc.hasBody ? '' : mod.desc,
               meta: readStats(doc.el)
             }) +
+            (mod.routes ? '<details class="route-picker"><summary>按目标选择阅读路线 <span>' + mod.routes.length + ' 条</span></summary>' + routeList(data, [mod]) + '</details>' : '') +
             (doc.hasBody ? '<div class="prose">' + doc.el.innerHTML + '</div>' : '') +
-            (steps.length ? secHead('Contents', plural(steps.length, 'note')) + stepRows(mod) : '') +
+            (steps.length ? secHead('全部文章', steps.length + ' 篇') + stepRows(mod) : '') +
             (children.length ? secHead('Topics', plural(children.length, 'topic')) + modCols(children) : ''),
             'module');
           document.title = mod.name + ' · ' + SITE;
@@ -1234,34 +1421,54 @@
       }
       if (idx < 0) throw new Error('no step');
       var step = mod.steps[idx];
+      var track = trackFor(mod, trackId, step);
       return fetchMd('/posts/' + mod.id + '/' + slug + '.md').then(function (md) {
+        if (id !== requestId) return;
+        currentTrack = track ? track.id : '';
         var doc = parse(md);
         currentPath = path;
         setContent(
-          artHead({
+          trackBanner(mod, track, step) + artHead({
             back: '/' + mod.id,
-            backLabel: mod.name,
+            backLabel: sectionName(mod),
             kicker: 'No. ' + pad(idx + 1) + ' / ' + pad(mod.steps.length),
             title: doc.title ? doc.title.html : esc(step.title),
             lede: step.blurb,
             meta: readStats(doc.el)
           }) +
           '<div class="prose">' + doc.el.innerHTML + '</div>' +
-          stepNav(mod, idx),
+          stepNav(mod, idx, track),
           'post');
         document.title = step.title + ' · ' + SITE;
         renderChrome(data, modId, slug, outlineFromContent());
+        if (!anchor) bookmark();
+        var meta = content.querySelector('.art-meta');
+        dates().then(function (history) {
+          if (!meta || !meta.isConnected || !history[path]) return;
+          var stamp = document.createElement('span');
+          stamp.textContent = '更新于 ' + history[path];
+          meta.appendChild(stamp);
+        });
       });
     }).catch(function (err) {
+      if (id !== requestId) return;
       if (window.console) console.error(err);
+      currentTrack = '';
       currentPath = null;
       spyHeads = [];
       if (manifest) renderChrome(manifest, null, null);
       setContent('<div class="missing"><b>404</b><p>Page not found. <a href="/">Back to home</a></p></div>', 'module');
     }).finally(function () {
-      if (anchor) setTimeout(function () { scrollToAnchor(anchor, true); }, 80);
-      else window.scrollTo(0, 0);
-      onScroll();
+      if (id !== requestId) return;
+      if (anchor) requestAnimationFrame(function () {
+        if (id !== requestId) return;
+        scrollToAnchor(anchor, false);
+        onScroll();
+      });
+      else {
+        window.scrollTo(0, 0);
+        onScroll();
+      }
     });
   }
 
@@ -1289,15 +1496,40 @@
     });
   });
 
-  function closeDrawer() {
-    document.body.classList.remove('drawer-open');
-    $('menu').setAttribute('aria-expanded', 'false');
+  function setFocusMode(active) {
+    document.body.classList.toggle('quiet', active);
+    $('focus-mode').setAttribute('aria-pressed', String(active));
+    $('focus-mode').textContent = active ? '退出专注' : '专注阅读';
   }
+  $('focus-mode').addEventListener('click', function () {
+    setFocusMode(!document.body.classList.contains('quiet'));
+  });
+
+  function setDrawer(open) {
+    if (open === document.body.classList.contains('drawer-open')) return;
+    document.body.classList.toggle('drawer-open', open);
+    $('menu').setAttribute('aria-expanded', String(open));
+    $('menu').setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    document.querySelectorAll('.page, .site-foot, .head-in > :not(#menu)').forEach(function (el) {
+      el.inert = open;
+    });
+    if (open) {
+      var first = side.querySelector('[data-panel]');
+      if (first) selectPanel(first);
+      var active = side.querySelector('.selected .side-outline.on');
+      var start = active || (first && first.offsetWidth ? first : side.querySelector('.drawer-panel.selected a'));
+      if (start) start.focus({ preventScroll: true });
+      if (active) side.scrollTop = Math.max(0, active.offsetTop - 110);
+    } else if (side.contains(document.activeElement)) {
+      $('menu').focus({ preventScroll: true });
+    }
+  }
+  function closeDrawer() { setDrawer(false); }
   $('menu').addEventListener('click', function () {
-    var open = document.body.classList.toggle('drawer-open');
-    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    setDrawer(!document.body.classList.contains('drawer-open'));
   });
   $('scrim').addEventListener('click', closeDrawer);
+  window.matchMedia('(min-width: 900px)').addEventListener('change', closeDrawer);
   document.addEventListener('keydown', function (e) {
     if (!dmModal.hidden) {
       if (e.key === 'Escape') { closeDiagramModal(); return; }
@@ -1306,7 +1538,10 @@
       if (e.key === '0') { e.preventDefault(); dmFit(true); return; }
       return;
     }
-    if (e.key === 'Escape') closeDrawer();
+    if (e.key === 'Escape') {
+      if (document.body.classList.contains('drawer-open')) closeDrawer();
+      else if (!searchEl.contains(e.target)) setFocusMode(false);
+    }
   });
 
   function applyThemeColor() {
@@ -1376,7 +1611,7 @@
       rawHref = toCleanHref(rawHref);
     } else if (rawHref.charAt(0) === '#') {
       e.preventDefault();
-      navigate(currentPath || '', decodeAnchor(rawHref.slice(1)));
+      navigate(currentPath || '', decodeAnchor(rawHref.slice(1)), currentTrack);
       return;
     }
     var url;
@@ -1386,7 +1621,9 @@
     e.preventDefault();
     var targetPath = url.pathname.replace(/^\/+|\/+$/g, '');
     var targetAnchor = url.hash ? decodeAnchor(url.hash.slice(1)) : null;
-    navigate(targetPath, targetAnchor);
+    var track = url.searchParams.get('track');
+    if (!track && targetPath === currentPath && targetAnchor) track = currentTrack;
+    navigate(targetPath, targetAnchor, track);
   });
 
   $('to-top').addEventListener('click', function () {
@@ -1452,6 +1689,7 @@
       }
       if (cur !== spyCur) {
         spyCur = cur;
+        bookmark();
         document.querySelectorAll('[data-h]').forEach(function (a) {
           a.classList.toggle('on', a.getAttribute('data-h') === cur);
         });
@@ -1467,7 +1705,7 @@
   });
 
   window.addEventListener('popstate', render);
-  window.addEventListener('hashchange', render);
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   render();
 })();
 </script>
