@@ -1036,12 +1036,12 @@ body.modal-open { overflow: hidden; }
     opacity: 0; visibility: hidden; pointer-events: none;
   }
   body.side-collapsed .side { margin-left: var(--closed-rail-margin); }
-  body.side-collapsed .page { --measure: 72rem; }
+  body.side-collapsed .page, body.quiet .page { --measure: var(--wrap); }
 }
 @media (min-width: 1200px) {
   .toc:not(:empty) + .toggle-toc { display: grid; }
   body.toc-collapsed .toc { margin-right: var(--closed-rail-margin); }
-  body.toc-collapsed .page { --measure: 72rem; }
+  body.toc-collapsed .page { --measure: var(--wrap); }
 }
 @media (max-width: 1199px) {
   .toc { display: none; }
@@ -1124,12 +1124,21 @@ body.modal-open { overflow: hidden; }
 .tbl:focus-visible { outline-offset: 3px; }
 .table-hint { display: none; }
 @media (min-width: 900px) {
-  .quiet .side, .quiet .toc, body.quiet .rail-toggle { display: none; }
-  .quiet .page { --measure: 65rem; }
-  .prose > :not(.code, .diagram, .tbl), .art-head, .step-nav, .track-banner, .route-picker {
-    max-width: 46rem; margin-inline: auto;
+  .quiet .side, .quiet .toc, body.quiet .layout .rail-toggle { display: none; }
+
+  /* The headline takes the full column. Prose takes half the extra space
+     beyond the normal 46rem measure, up to about 55 Chinese characters. */
+  .art-head { container-type: inline-size; }
+  .art-head h1 { overflow-wrap: anywhere; }
+  .art-head .lede { max-width: clamp(36rem, 100% - 10rem, 65rem); }
+  .prose > :not(.code, .diagram, .tbl), .step-nav, .track-banner, .route-picker {
+    max-width: min(60rem, 50% + 23rem); margin-inline: auto;
   }
   .prose > blockquote { padding-left: 1.25em; }
+
+  @container (min-width: 62rem) {
+    .art-head h1 { font-size: clamp(2.4rem, 3.35cqi, 2.9rem); }
+  }
 }
 @media (max-width: 1199px) {
   .drawer-tabs {
